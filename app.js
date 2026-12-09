@@ -1,12 +1,13 @@
 /* ==========================================================================
-   KONFIGURASI SISTEM MAILVAULT (ISI SESUAI KREDENSIAL ANDA)
+   KONFIGURASI SISTEM MAILVAULT
    ========================================================================== */
-const DB = "MASUKKAN_URL_FIREBASE_RTDB_DISINI";
-const BOT_MAIN = "MASUKKAN_TOKEN_BOT_UTAMA_DISINI";
-const BOT_CHAT = "MASUKKAN_TOKEN_BOT_LIVECHAT_DISINI";
-const ADMIN_CHAT_ID = 0000000000;
+const DB = "https://sender-d717d-default-rtdb.asia-southeast1.firebasedatabase.app";
+const BOT_MAIN = "9165631176:AAEyGIXozAWKoVrMrnDv2ZjuK4OCm73nww8";
+const BOT_CHAT = "9178421751:AAHKeN6qE5XhkEF16RUEMmdMOo4T9aBIiA4";
+const ADMIN_CHAT_ID = 8884170164;
 const RATE = 1500;
 const MIN_WD = 20000;
+const SESS_KEY = "mailvault_uid_v3";
 
 /* ==========================================================================
    STATE GLOBAL & INISIALISASI
@@ -31,7 +32,7 @@ let isPollingChat = false;
 
 function getSafeDbUrl() {
   const raw = String(DB || "").trim();
-  if (!raw || raw.includes("MASUKKAN_URL")) return "";
+  if (!raw) return "";
   let normalized = raw.replace(/\/+$/, "");
   if (!/^https?:\/\//i.test(normalized)) {
     normalized = "https://" + normalized;
@@ -40,7 +41,7 @@ function getSafeDbUrl() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedUid = localStorage.getItem("mailvault_uid");
+  const savedUid = localStorage.getItem(SESS_KEY);
   if (savedUid) {
     bootSession(savedUid);
   } else {
@@ -171,7 +172,7 @@ const fbPost = (path, data) =>
   });
 
 async function sendTelegram(botToken, chatId, text, replyToMessageId = null) {
-  if (!botToken || botToken.includes("MASUKKAN_TOKEN") || !chatId) return null;
+  if (!botToken || !chatId) return null;
   const payload = {
     chat_id: chatId,
     text: text,
@@ -268,7 +269,7 @@ async function handleRegister(e) {
     };
 
     await fbPatch(`users/${uid}`, newUser);
-    localStorage.setItem("mailvault_uid", uid);
+    localStorage.setItem(SESS_KEY, uid);
     showToast("Akun berhasil dibuat!", "success");
     await bootSession(uid);
   } catch (err) {
@@ -314,7 +315,7 @@ async function handleLogin(e) {
       return;
     }
 
-    localStorage.setItem("mailvault_uid", matched.uid);
+    localStorage.setItem(SESS_KEY, matched.uid);
     showToast(`Selamat datang kembali, ${matched.name}!`, "success");
     await bootSession(matched.uid);
   } catch (err) {
@@ -332,7 +333,7 @@ function showAuthView() {
 }
 
 function logoutUser() {
-  localStorage.removeItem("mailvault_uid");
+  localStorage.removeItem(SESS_KEY);
   currentUser = null;
   lastSeenChatCount = 0;
   showAuthView();
@@ -346,7 +347,7 @@ async function bootSession(uid) {
   try {
     const userData = await fbGet(`users/${uid}`);
     if (!userData) {
-      localStorage.removeItem("mailvault_uid");
+      localStorage.removeItem(SESS_KEY);
       showAuthView();
       return;
     }
@@ -1104,7 +1105,7 @@ async function handleUpdateProfile(e) {
    TELEGRAM BOT 1 POLLING & ADMIN COMMAND ENGINE (ANTI-DUPLICATE OFFSET)
    ========================================================================== */
 async function pollTelegramMain() {
-  if (isPollingMain || !BOT_MAIN || BOT_MAIN.includes("MASUKKAN_TOKEN")) return;
+  if (isPollingMain || !BOT_MAIN) return;
   isPollingMain = true;
 
   try {
@@ -1356,7 +1357,7 @@ async function executeBotMainCommand(text) {
    TELEGRAM BOT 2 POLLING & LIVE CHAT ENGINE (/balas & DIRECT REPLY)
    ========================================================================== */
 async function pollTelegramChat() {
-  if (isPollingChat || !BOT_CHAT || BOT_CHAT.includes("MASUKKAN_TOKEN")) return;
+  if (isPollingChat || !BOT_CHAT) return;
   isPollingChat = true;
 
   try {
