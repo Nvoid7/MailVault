@@ -1,1 +1,1626 @@
-.
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <title>MailVault — Digital Task & Commission Platform</title>
+  <style>
+    :root {
+      --bg-outer: #020409;
+      --bg-main: #050914;
+      --bg-card: #0B1222;
+      --bg-card-elevated: #101A30;
+      --bg-secondary: #13203A;
+      --border-color: rgba(56, 89, 148, 0.28);
+      --border-bright: rgba(96, 165, 250, 0.45);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-blue: #2563EB;
+      --accent-blue-light: #60A5FA;
+      --accent-cyan: #38BDF8;
+      --color-success: #22C55E;
+      --color-warning: #F59E0B;
+      --color-danger: #EF4444;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    #app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.16) 0%, transparent 48%),
+        var(--bg-main);
+      position: relative;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 408px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: toastPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .toast.toast-error {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(45, 12, 18, 0.96);
+      color: #FCA5A5;
+    }
+
+    .toast.toast-success {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(10, 38, 23, 0.96);
+      color: #86EFAC;
+    }
+
+    /* Brand Logo */
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-logo {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+
+    .brand-logo span {
+      background: linear-gradient(90deg, #60A5FA, #38BDF8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-logo.large {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    /* Auth View */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(16, 26, 48, 0.92) 0%, rgba(11, 18, 34, 0.98) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 28px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-logo-mark {
+      display: inline-flex;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 8px 20px rgba(37, 99, 235, 0.45));
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 13px;
+      max-width: 290px;
+      margin: 0 auto;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-main);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 9, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-user {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 92px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
+
+    .status-open {
+      background-color: rgba(34, 197, 94, 0.14);
+      color: var(--color-success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .status-closed {
+      background-color: rgba(239, 68, 68, 0.14);
+      color: var(--color-danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-logout-mini {
+      background-color: rgba(239, 68, 68, 0.12);
+      color: var(--color-danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    #main-content {
+      padding: 16px 16px 98px 16px;
+    }
+
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeTab 0.2s ease-out;
+    }
+
+    @keyframes fadeTab {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .live-dot-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-success);
+      background: rgba(34, 197, 94, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-success);
+      box-shadow: 0 0 8px var(--color-success);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Pro Hero Vault Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #102347 0%, #0B1428 55%, #091020 100%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 14px 32px rgba(3, 7, 18, 0.65);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-card.compact {
+      padding: 16px 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-balance {
+      font-size: 30px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.6px;
+      margin-bottom: 8px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent-blue-light);
+      margin-bottom: 16px;
+    }
+
+    .pending-pill {
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--color-warning);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-success { background-color: rgba(34, 197, 94, 0.15); color: var(--color-success); }
+    .badge-warning { background-color: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
+    .badge-danger { background-color: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+    .badge-blue { background-color: rgba(37, 99, 235, 0.22); color: var(--accent-blue-light); }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 7px;
+    }
+
+    .pill-on { background-color: rgba(34, 197, 94, 0.18); color: var(--color-success); }
+    .pill-off { background-color: rgba(239, 68, 68, 0.18); color: var(--color-danger); }
+
+    /* Stats Grid */
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 4px 0 2px 0;
+    }
+
+    .text-blue { color: var(--accent-blue-light); }
+    .text-green { color: var(--color-success); }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Market Status List */
+    .market-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .market-status-item {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .market-info strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .market-info span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* 4-Column Summary Grid */
+    .summary-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .summary-box {
+      background-color: var(--bg-card-elevated);
+      border-radius: var(--radius-sm);
+      padding: 11px 6px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .sum-num {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .sum-lbl {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .box-pending .sum-num { color: var(--color-warning); }
+    .box-checked .sum-num { color: var(--accent-blue-light); }
+    .box-accepted .sum-num { color: var(--color-success); }
+    .box-rejected .sum-num { color: var(--color-danger); }
+
+    /* Alert Banners */
+    .alert-banner {
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 12px;
+    }
+
+    .alert-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .alert-banner ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .alert-banner li {
+      margin-bottom: 2px;
+    }
+
+    .alert-danger {
+      background-color: rgba(239, 68, 68, 0.13);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    .alert-warning {
+      background-color: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+    }
+
+    .alert-info {
+      background-color: rgba(37, 99, 235, 0.13);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #BFDBFE;
+    }
+
+    code {
+      background-color: rgba(0, 0, 0, 0.4);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    /* Forms & Inputs (Fixed Icon Spacing) */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-prefix-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .input-icon-wrap input[type="text"],
+    .input-icon-wrap input[type="password"] {
+      padding-left: 40px !important;
+      padding-right: 40px !important;
+    }
+
+    .btn-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-blue-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      font-family: monospace;
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+      color: #04210F;
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.14);
+      color: var(--color-danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Channel Selector */
+    .channel-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .channel-btn {
+      background-color: var(--bg-card-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .channel-btn.active {
+      border-color: var(--accent-blue-light);
+      background-color: rgba(37, 99, 235, 0.15);
+    }
+
+    .channel-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .ch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .ch-desc {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Qty Stepper & Presets */
+    .qty-stepper {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 8px;
+    }
+
+    .qty-stepper input {
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .step-btn {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .preset-chip {
+      flex: 1;
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--accent-blue-light);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .estimate-box {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .estimate-box strong {
+      color: var(--color-success);
+      font-size: 15px;
+    }
+
+    /* Task Lists Container */
+    .lists-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .req-task-card {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .req-task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .req-id-tag {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--accent-blue-light);
+    }
+
+    .access-rule-box {
+      background-color: rgba(37, 99, 235, 0.18);
+      border: 1px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #DBEAFE;
+    }
+
+    .access-rule-box strong {
+      display: block;
+      color: var(--accent-blue-light);
+      margin-bottom: 2px;
+    }
+
+    .task-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .task-item-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-item-val {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .task-item-code {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--color-warning);
+      word-break: break-all;
+    }
+
+    .btn-copy-xs {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--accent-blue-light);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .task-bulk-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* History Lists */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .hist-id {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .hist-mid {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .hist-bot {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .empty-text {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 14px 0;
+    }
+
+    /* Live Chat */
+    .chat-wrapper {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 165px);
+      min-height: 400px;
+      overflow: hidden;
+    }
+
+    .chat-header-bar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-card-elevated);
+    }
+
+    .chat-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin: auto 0;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      word-wrap: break-word;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.admin {
+      align-self: flex-start;
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-time {
+      display: block;
+      font-size: 10px;
+      margin-top: 4px;
+      opacity: 0.75;
+      text-align: right;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-card-elevated);
+    }
+
+    .chat-input-bar input { flex: 1; }
+
+    .btn-send-chat {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Profile */
+    .profile-id-banner {
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .profile-id-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .profile-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .profile-id-row strong {
+      font-family: monospace;
+      font-size: 15px;
+      color: var(--accent-blue-light);
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border-color);
+      margin: 16px 0;
+    }
+
+    /* Bottom Navigation Bar (Mandatory fixed bottom z-index: 50) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 68px;
+      background: rgba(11, 18, 34, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-icon-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 26px;
+      border-radius: 999px;
+      transition: background-color 0.2s;
+    }
+
+    .nav-item.active { color: var(--accent-blue-light); }
+    .nav-item.active .nav-icon-box { background-color: rgba(37, 99, 235, 0.2); }
+
+    .nav-badge-dot {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--color-danger);
+      border: 1.5px solid var(--bg-card);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- AUTHENTICATION VIEW -->
+    <section id="auth-view" class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo-mark">
+            <svg viewBox="0 0 40 40" width="44" height="44" fill="none">
+              <defs>
+                <linearGradient id="mvLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#1D4ED8" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="12" fill="url(#mvLogoGrad)" />
+              <path d="M10 14.5L20 21.5L30 14.5M11.5 12.5H28.5C29.6 12.5 30.5 13.4 30.5 14.5V25.5C30.5 26.6 29.6 27.5 28.5 27.5H11.5C10.4 27.5 9.5 26.6 9.5 25.5V14.5C9.5 13.4 10.4 12.5 11.5 12.5Z" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="brand-logo large">Mail<span>Vault</span></div>
+          <p class="auth-subtitle">Platform manajemen tugas digital, dompet komisi otomatis &amp; pencairan instan.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-btn-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+          <button type="button" id="tab-btn-register" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-identity">Nomor HP atau Email</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </span>
+              <input type="text" id="login-identity" placeholder="08123456789 atau email@domain.com" required autocomplete="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="login-password" placeholder="Masukkan password Anda" required autocomplete="current-password" />
+              <button type="button" class="btn-eye" onclick="togglePasswordVisibility('login-password', this)" aria-label="Lihat Password">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Masuk ke Akun</button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-name">Nama Lengkap / Username</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </span>
+              <input type="text" id="reg-name" placeholder="Nama tampilan Anda" required autocomplete="name" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-identity">Nomor HP atau Email</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input type="text" id="reg-identity" placeholder="08123456789 atau email@domain.com" required autocomplete="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (Minimal 6 Karakter)</label>
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="reg-password" minlength="6" placeholder="Minimal 6 karakter" required autocomplete="new-password" />
+              <button type="button" class="btn-eye" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Lihat Password">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Buat Akun Baru</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MAIN APP VIEW -->
+    <div id="main-app" class="hidden">
+      <!-- Sticky Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-logo-wrap">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect width="28" height="28" rx="8" fill="#2563EB" />
+              <path d="M7 10.5L14 15.5L21 10.5M8 9H20C20.8 9 21.5 9.7 21.5 10.5V17.5C21.5 18.3 20.8 19 20 19H8C7.2 19 6.5 18.3 6.5 17.5V10.5C6.5 9.7 7.2 9 8 9Z" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="brand-logo">Mail<span>Vault</span></div>
+          </div>
+          <span id="topbar-store-badge" class="status-pill status-open">OPEN</span>
+        </div>
+        <div class="topbar-right">
+          <span id="topbar-username" class="topbar-user">User</span>
+          <button type="button" class="btn-logout-mini" onclick="logoutUser()">Keluar</button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main id="main-content">
+        <!-- TAB 1: HOME -->
+        <section id="view-home" class="tab-view">
+          <div id="home-offline-banner" class="alert-banner alert-danger hidden">
+            <strong>Layanan Sedang Tutup (CLOSED)</strong>
+            <p>Operasional input &amp; request tugas sementara dihentikan. Anda tetap dapat mengecek riwayat atau menghubungi live chat.</p>
+          </div>
+
+          <!-- Hero Balance Card -->
+          <div class="hero-card">
+            <div class="hero-top">
+              <span class="hero-label">Available Balance</span>
+              <span id="home-market-badge" class="badge badge-success">Market Open</span>
+            </div>
+            <div id="home-balance" class="hero-balance">Rp 0</div>
+            <div class="hero-meta">
+              <span>Rate Komisi: <strong>Rp 1.500 / item</strong></span>
+              <span id="home-pending-est" class="pending-pill">Est. Pending: Rp 0</span>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="switchTab('sell')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Mulai Setor
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('withdraw')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Tarik Dana
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Stats -->
+          <div class="stats-grid-2">
+            <div class="stat-card">
+              <div class="stat-head">
+                <span class="stat-label">Approved Items</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <strong id="home-approved-items" class="stat-value text-blue">0</strong>
+              <span class="stat-sub">Total item disetujui</span>
+            </div>
+            <div class="stat-card">
+              <div class="stat-head">
+                <span class="stat-label">Total Earnings</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+              <strong id="home-total-earnings" class="stat-value text-green">Rp 0</strong>
+              <span class="stat-sub">Akumulasi komisi</span>
+            </div>
+          </div>
+
+          <!-- Real-time Market Status -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Status Market Real-Time</h2>
+              <span class="live-dot-wrap"><span class="live-dot"></span> Live</span>
+            </div>
+            <div class="market-status-list">
+              <div class="market-status-item">
+                <div class="market-info">
+                  <strong>Market 1 — Data Terjadwal</strong>
+                  <span>Request kuota, ID &amp; kode akses disiapkan</span>
+                </div>
+                <span id="status-m1-pill" class="pill pill-on">ON</span>
+              </div>
+              <div class="market-status-item">
+                <div class="market-info">
+                  <strong>Market 2 — Data Mandiri</strong>
+                  <span>Siapkan data sendiri &amp; langsung setor</span>
+                </div>
+                <span id="status-m2-pill" class="pill pill-on">ON</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Setoran -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ringkasan Item Setoran</h2>
+            </div>
+            <div class="summary-grid-4">
+              <div class="summary-box box-pending">
+                <span id="sum-pending" class="sum-num">0</span>
+                <span class="sum-lbl">Pending</span>
+              </div>
+              <div class="summary-box box-checked">
+                <span id="sum-checked" class="sum-num">0</span>
+                <span class="sum-lbl">Checked</span>
+              </div>
+              <div class="summary-box box-accepted">
+                <span id="sum-accepted" class="sum-num">0</span>
+                <span class="sum-lbl">Accepted</span>
+              </div>
+              <div class="summary-box box-rejected">
+                <span id="sum-rejected" class="sum-num">0</span>
+                <span class="sum-lbl">Rejected</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SELL -->
+        <section id="view-sell" class="tab-view hidden">
+          <!-- Banner Ketentuan Wajib -->
+          <div class="alert-banner alert-warning">
+            <strong>Ketentuan Wajib Kualitas Data</strong>
+            <ul>
+              <li>Syarat usia akun minimal kelahiran tahun <strong>2008 atau lebih tua (&le; 2008)</strong>.</li>
+              <li>Tahun lahir <strong>&ge; 2009 otomatis ditolak</strong> tanpa kompensasi.</li>
+              <li>Format setor wajib 1 data per baris: <code>ID/KodeAkses</code></li>
+            </ul>
+          </div>
+
+          <!-- Pemilih Channel -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pilih Channel Tugas</h2>
+            </div>
+            <div class="channel-selector">
+              <button type="button" id="btn-channel-m1" class="channel-btn active" onclick="selectMarketChannel('market1')">
+                <div class="ch-top">
+                  <strong>Market 1</strong>
+                  <span id="ch-m1-badge" class="pill pill-on">ON</span>
+                </div>
+                <span class="ch-desc">Data Terjadwal (Request Kuota)</span>
+              </button>
+              <button type="button" id="btn-channel-m2" class="channel-btn" onclick="selectMarketChannel('market2')">
+                <div class="ch-top">
+                  <strong>Market 2</strong>
+                  <span id="ch-m2-badge" class="pill pill-on">ON</span>
+                </div>
+                <span class="ch-desc">Data Mandiri (Langsung Setor)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ALUR MARKET 1: Request Kuota & Daftar Tugas -->
+          <div id="m1-workflow">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">1. Request Kuota Tugas (Market 1)</h2>
+              </div>
+              <form id="form-request-quota" onsubmit="handleRequestQuota(event)">
+                <div class="form-group">
+                  <label for="req-qty">Jumlah Item (1 - 100)</label>
+                  <div class="qty-stepper">
+                    <button type="button" class="step-btn" onclick="adjustReqQty(-1)">−</button>
+                    <input type="number" id="req-qty" min="1" max="100" value="5" oninput="updateReqEstimate()" required />
+                    <button type="button" class="step-btn" onclick="adjustReqQty(1)">+</button>
+                  </div>
+                  <div class="preset-row">
+                    <button type="button" class="preset-chip" onclick="setReqQty(5)">5 Item</button>
+                    <button type="button" class="preset-chip" onclick="setReqQty(10)">10 Item</button>
+                    <button type="button" class="preset-chip" onclick="setReqQty(20)">20 Item</button>
+                  </div>
+                </div>
+                <div class="estimate-box">
+                  <span>Estimasi Komisi:</span>
+                  <strong id="req-estimate-rp">Rp 7.500</strong>
+                </div>
+                <button type="submit" id="btn-submit-req" class="btn btn-primary btn-block">Kirim Request Kuota</button>
+              </form>
+            </div>
+
+            <!-- Daftar Tugas & Instruksi -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">2. Daftar Tugas &amp; Instruksi</h2>
+              </div>
+              <div id="lists-container" class="lists-container">
+                <p class="empty-text">Belum ada request kuota aktif.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALUR MARKET 2: Banner Info -->
+          <div id="m2-workflow" class="hidden">
+            <div class="alert-banner alert-info">
+              <strong>Mode Market 2 — Data Mandiri Aktif</strong>
+              <p>Anda dapat menyiapkan data akun sendiri sesuai syarat (&le; 2008) dan langsung menyetorkannya melalui formulir di bawah ini tanpa menunggu antrean kuota.</p>
+            </div>
+          </div>
+
+          <!-- Form Setor Hasil -->
+          <div class="card" id="deposit-form-card">
+            <div class="card-header">
+              <h2 class="card-title" id="deposit-form-title">3. Form Setor Hasil Tugas</h2>
+              <span id="deposit-line-count" class="badge badge-blue">0 Baris</span>
+            </div>
+            <form id="form-deposit" onsubmit="handleDepositSubmit(event)">
+              <div class="form-group">
+                <label for="deposit-textarea">Masukkan Data (1 Item per Baris: <code>ID/KodeAkses</code>)</label>
+                <textarea id="deposit-textarea" rows="6" placeholder="Contoh:&#10;user01@domain.com/Pass123&#10;user02@domain.com/Pass123" oninput="updateDepositLineCount()" required></textarea>
+              </div>
+              <div class="estimate-box">
+                <span>Estimasi Total Setoran:</span>
+                <strong id="deposit-estimate-rp">Rp 0</strong>
+              </div>
+              <button type="submit" id="btn-submit-deposit" class="btn btn-success btn-block">Kirim Laporan Setoran</button>
+            </form>
+          </div>
+
+          <!-- Riwayat Setoran -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Setoran Tugas</h2>
+            </div>
+            <div id="deposit-history-list" class="history-list">
+              <p class="empty-text">Belum ada riwayat setoran.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: WITHDRAW -->
+        <section id="view-withdraw" class="tab-view hidden">
+          <div class="hero-card compact">
+            <div class="hero-top">
+              <span class="hero-label">Saldo Dapat Ditarik</span>
+              <span class="badge badge-warning">Min Rp 20.000</span>
+            </div>
+            <div id="wd-available-balance" class="hero-balance">Rp 0</div>
+          </div>
+
+          <!-- Form Tujuan Pencairan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Tujuan Pencairan Dana</h2>
+            </div>
+            <form id="form-bank" onsubmit="handleSaveBank(event)">
+              <div class="form-group">
+                <label for="bank-method">Metode / Bank / E-Wallet</label>
+                <select id="bank-method" required>
+                  <option value="">-- Pilih Metode Pencairan --</option>
+                  <option value="DANA">DANA</option>
+                  <option value="GoPay">GoPay</option>
+                  <option value="OVO">OVO</option>
+                  <option value="ShopeePay">ShopeePay</option>
+                  <option value="Bank Jago">Bank Jago</option>
+                  <option value="SeaBank">SeaBank</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BRI">BRI</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bank-number">Nomor Rekening / Nomor HP E-Wallet</label>
+                <input type="text" id="bank-number" placeholder="Masukkan nomor tujuan" required />
+              </div>
+              <div class="form-group">
+                <label for="bank-holder">Atas Nama (Pemilik Rekening)</label>
+                <input type="text" id="bank-holder" placeholder="Nama lengkap sesuai akun" required />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-block">Simpan Rekening</button>
+            </form>
+          </div>
+
+          <!-- Form Ajukan Penarikan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ajukan Penarikan Dana</h2>
+            </div>
+            <form id="form-withdraw" onsubmit="handleWithdrawSubmit(event)">
+              <div class="form-group">
+                <label for="wd-amount">Nominal Penarikan (Rp)</label>
+                <input type="number" id="wd-amount" min="20000" step="1000" placeholder="Minimal 20000" required />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" onclick="setWdAmount(20000)">20k</button>
+                  <button type="button" class="preset-chip" onclick="setWdAmount(50000)">50k</button>
+                  <button type="button" class="preset-chip" onclick="setWdAmount(100000)">100k</button>
+                  <button type="button" class="preset-chip" onclick="setWdMax()">Max</button>
+                </div>
+              </div>
+              <button type="submit" id="btn-submit-wd" class="btn btn-primary btn-block">Ajukan Withdraw Sekarang</button>
+            </form>
+          </div>
+
+          <!-- Riwayat Penarikan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Penarikan</h2>
+            </div>
+            <div id="wd-history-list" class="history-list">
+              <p class="empty-text">Belum ada riwayat penarikan.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: LIVE CHAT -->
+        <section id="view-chat" class="tab-view hidden">
+          <div class="chat-wrapper">
+            <div class="chat-header-bar">
+              <div>
+                <h2 class="card-title">Live Chat Bantuan</h2>
+                <span class="chat-sub">Layanan bantuan &amp; verifikasi cepat</span>
+              </div>
+              <span class="pill pill-on">ONLINE</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+              <div class="chat-empty">Mulai percakapan jika Anda membutuhkan bantuan terkait tugas atau penarikan dana.</div>
+            </div>
+
+            <form id="form-chat" class="chat-input-bar" onsubmit="handleSendChat(event)">
+              <input type="text" id="chat-input" placeholder="Tulis pesan bantuan..." autocomplete="off" required />
+              <button type="submit" class="btn-send-chat" aria-label="Kirim Pesan">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROFILE -->
+        <section id="view-profile" class="tab-view hidden">
+          <div class="card">
+            <div class="profile-id-banner">
+              <span class="profile-id-label">Account User ID</span>
+              <div class="profile-id-row">
+                <strong id="profile-uid">USR-000000</strong>
+                <button type="button" class="btn-copy-xs" onclick="copyText(document.getElementById('profile-uid').textContent, 'User ID disalin')">Copy ID</button>
+              </div>
+            </div>
+
+            <form id="form-profile" onsubmit="handleUpdateProfile(event)">
+              <div class="form-group">
+                <label for="prof-name">Nama / Username</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-email">Email</label>
+                <input type="email" id="prof-email" placeholder="email@domain.com" />
+              </div>
+              <div class="form-group">
+                <label for="prof-phone">Nomor HP</label>
+                <input type="tel" id="prof-phone" placeholder="08123456789" />
+              </div>
+              <div class="form-group">
+                <label for="prof-password">Password Baru (Opsional)</label>
+                <input type="password" id="prof-password" minlength="6" placeholder="Kosongkan jika tidak ingin mengubah" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Simpan Profil</button>
+            </form>
+
+            <div class="divider"></div>
+            <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">Sign Out dari Akun</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
+          <span class="nav-icon-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"/><path d="M9 21.5V13h6v8.5"/></svg>
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="sell" onclick="switchTab('sell')">
+          <span class="nav-icon-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </span>
+          <span>Sell</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="withdraw" onclick="switchTab('withdraw')">
+          <span class="nav-icon-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
+          </span>
+          <span>Withdraw</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+          <span class="nav-icon-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span id="chat-unread-dot" class="nav-badge-dot hidden"></span>
+          </span>
+          <span>Live Chat</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+          <span class="nav-icon-box">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
