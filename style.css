@@ -41,7 +41,7 @@ html, body {
   min-height: 100vh;
   background-color: var(--bg-main);
   position: relative;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
 }
 
 .hidden {
@@ -56,31 +56,46 @@ html, body {
   transform: translateX(-50%);
   width: calc(100% - 32px);
   max-width: 408px;
-  background-color: var(--bg-secondary);
+  background-color: rgba(19, 32, 56, 0.96);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--accent-blue);
   color: var(--text-primary);
   padding: 12px 16px;
   border-radius: var(--radius-md);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   z-index: 999;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   text-align: center;
+  animation: toastSlideIn 0.2s ease-out;
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 .toast.toast-error {
   border-color: var(--color-danger);
-  background-color: rgba(239, 68, 68, 0.15);
+  background-color: rgba(45, 14, 20, 0.96);
+  color: #FCA5A5;
 }
 
 .toast.toast-success {
   border-color: var(--color-success);
-  background-color: rgba(34, 197, 94, 0.15);
+  background-color: rgba(12, 42, 26, 0.96);
+  color: #86EFAC;
 }
 
 /* Brand Logo */
+.brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .brand-logo {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.5px;
   color: var(--text-primary);
@@ -91,8 +106,14 @@ html, body {
 }
 
 .brand-logo.large {
-  font-size: 30px;
+  font-size: 28px;
   margin-bottom: 6px;
+}
+
+.auth-logo-mark {
+  display: inline-flex;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.4));
 }
 
 /* Authentication View */
@@ -149,6 +170,38 @@ html, body {
   color: #FFFFFF;
 }
 
+/* Input with Icons */
+.input-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-prefix-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  display: flex;
+  pointer-events: none;
+}
+
+.input-icon-wrap input {
+  padding-left: 36px;
+  padding-right: 38px;
+}
+
+.btn-eye {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 4px;
+}
+
 /* Sticky Topbar */
 .topbar {
   position: sticky;
@@ -173,7 +226,7 @@ html, body {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  max-width: 100px;
+  max-width: 95px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -242,6 +295,23 @@ html, body {
   color: var(--text-primary);
 }
 
+.live-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+}
+
 /* Hero Balance Card */
 .hero-card {
   background: linear-gradient(145deg, #0F1D36 0%, #0D1525 100%);
@@ -278,9 +348,23 @@ html, body {
 }
 
 .hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 12px;
   color: var(--accent-blue-light);
   margin-bottom: 16px;
+}
+
+.pending-pill {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: var(--color-warning);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .hero-actions {
@@ -348,6 +432,12 @@ html, body {
   padding: 14px;
   display: flex;
   flex-direction: column;
+}
+
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .stat-label {
@@ -585,6 +675,7 @@ textarea {
   text-align: left;
   color: var(--text-primary);
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .channel-btn.active {
@@ -668,7 +759,7 @@ textarea {
   font-size: 15px;
 }
 
-/* Admin Task Lists Container */
+/* Task Lists Container */
 .lists-container {
   display: flex;
   flex-direction: column;
@@ -971,13 +1062,39 @@ textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.2s;
+  transition: all 0.2s;
+}
+
+.nav-icon-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 999px;
+  transition: background-color 0.2s;
 }
 
 .nav-item.active {
   color: var(--accent-blue-light);
+}
+
+.nav-item.active .nav-icon-box {
+  background-color: rgba(37, 99, 235, 0.18);
+}
+
+.nav-badge-dot {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-danger);
+  border: 1.5px solid var(--bg-card);
 }
