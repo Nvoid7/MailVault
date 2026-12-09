@@ -9,15 +9,27 @@
 </head>
 <body>
   <div id="app-shell">
-    <!-- Toast Notification -->
+    <!-- Toast Notification (Clean User-Friendly Messages Only) -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <!-- AUTHENTICATION VIEW -->
     <section id="auth-view" class="auth-container">
       <div class="auth-card">
         <div class="auth-header">
+          <div class="auth-logo-mark">
+            <svg viewBox="0 0 36 36" width="38" height="38" fill="none">
+              <defs>
+                <linearGradient id="mvGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#1D4ED8" />
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#mvGrad)" />
+              <path d="M9 13L18 19.5L27 13M10 11H26C27.1 11 28 11.9 28 13V23C28 24.1 27.1 25 26 25H10C8.9 25 8 24.1 8 23V13C8 11.9 8.9 11 10 11Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
           <div class="brand-logo large">Mail<span>Vault</span></div>
-          <p class="auth-subtitle">Platform manajemen tugas digital, dompet komisi otomatis & pencairan instan.</p>
+          <p class="auth-subtitle">Platform manajemen tugas digital, dompet komisi otomatis &amp; pencairan instan.</p>
         </div>
 
         <div class="auth-tabs" role="tablist">
@@ -29,11 +41,24 @@
         <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
           <div class="form-group">
             <label for="login-identity">Nomor HP atau Email</label>
-            <input type="text" id="login-identity" placeholder="Contoh: 08123456789 atau user@email.com" required autocomplete="username" />
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input type="text" id="login-identity" placeholder="08123456789 atau email@domain.com" required autocomplete="username" />
+            </div>
           </div>
           <div class="form-group">
             <label for="login-password">Password</label>
-            <input type="password" id="login-password" placeholder="Masukkan password Anda" required autocomplete="current-password" />
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="login-password" placeholder="Masukkan password Anda" required autocomplete="current-password" />
+              <button type="button" class="btn-eye" onclick="togglePasswordVisibility('login-password', this)" aria-label="Lihat Password">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Masuk ke Akun</button>
         </form>
@@ -42,15 +67,33 @@
         <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
           <div class="form-group">
             <label for="reg-name">Nama Lengkap / Username</label>
-            <input type="text" id="reg-name" placeholder="Nama tampilan Anda" required autocomplete="name" />
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </span>
+              <input type="text" id="reg-name" placeholder="Nama tampilan Anda" required autocomplete="name" />
+            </div>
           </div>
           <div class="form-group">
             <label for="reg-identity">Nomor HP atau Email</label>
-            <input type="text" id="reg-identity" placeholder="Contoh: 08123456789 atau user@email.com" required autocomplete="username" />
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input type="text" id="reg-identity" placeholder="08123456789 atau email@domain.com" required autocomplete="username" />
+            </div>
           </div>
           <div class="form-group">
             <label for="reg-password">Password (Minimal 6 Karakter)</label>
-            <input type="password" id="reg-password" minlength="6" placeholder="Minimal 6 karakter" required autocomplete="new-password" />
+            <div class="input-icon-wrap">
+              <span class="input-prefix-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="reg-password" minlength="6" placeholder="Minimal 6 karakter" required autocomplete="new-password" />
+              <button type="button" class="btn-eye" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Lihat Password">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Buat Akun Baru</button>
         </form>
@@ -62,7 +105,13 @@
       <!-- Sticky Topbar -->
       <header class="topbar">
         <div class="topbar-left">
-          <div class="brand-logo">Mail<span>Vault</span></div>
+          <div class="brand-logo-wrap">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <rect width="28" height="28" rx="7" fill="#2563EB" />
+              <path d="M7 10.5L14 15.5L21 10.5M8 9H20C20.8 9 21.5 9.7 21.5 10.5V17.5C21.5 18.3 20.8 19 20 19H8C7.2 19 6.5 18.3 6.5 17.5V10.5C6.5 9.7 7.2 9 8 9Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="brand-logo">Mail<span>Vault</span></div>
+          </div>
           <span id="topbar-store-badge" class="status-pill status-open">OPEN</span>
         </div>
         <div class="topbar-right">
@@ -77,7 +126,7 @@
         <section id="view-home" class="tab-view">
           <div id="home-offline-banner" class="alert-banner alert-danger hidden">
             <strong>Layanan Sedang Tutup (CLOSED)</strong>
-            <p>Operasional input & request tugas sementara dihentikan oleh admin. Anda tetap dapat mengecek riwayat atau menghubungi live chat.</p>
+            <p>Operasional input &amp; request tugas sementara dihentikan. Anda tetap dapat mengecek riwayat atau menghubungi live chat.</p>
           </div>
 
           <!-- Hero Balance Card -->
@@ -89,14 +138,15 @@
             <div id="home-balance" class="hero-balance">Rp 0</div>
             <div class="hero-meta">
               <span>Rate Komisi: <strong>Rp 1.500 / item</strong></span>
+              <span id="home-pending-est" class="pending-pill">Est. Pending: Rp 0</span>
             </div>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" onclick="switchTab('sell')">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                Mulai Setor (Sell)
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Mulai Setor
               </button>
               <button type="button" class="btn btn-secondary" onclick="switchTab('withdraw')">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 Tarik Dana
               </button>
             </div>
@@ -105,12 +155,18 @@
           <!-- Main Stats -->
           <div class="stats-grid-2">
             <div class="stat-card">
-              <span class="stat-label">Approved Items</span>
+              <div class="stat-head">
+                <span class="stat-label">Approved Items</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
               <strong id="home-approved-items" class="stat-value text-blue">0</strong>
-              <span class="stat-sub">Total tugas valid</span>
+              <span class="stat-sub">Total item disetujui</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">Total Earnings</span>
+              <div class="stat-head">
+                <span class="stat-label">Total Earnings</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
               <strong id="home-total-earnings" class="stat-value text-green">Rp 0</strong>
               <span class="stat-sub">Akumulasi komisi</span>
             </div>
@@ -120,19 +176,20 @@
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">Status Market Real-Time</h2>
+              <span class="live-dot-wrap"><span class="live-dot"></span> Live</span>
             </div>
             <div class="market-status-list">
               <div class="market-status-item">
                 <div class="market-info">
                   <strong>Market 1 — Data Terjadwal</strong>
-                  <span>Request kuota, ID & kode akses disiapkan admin</span>
+                  <span>Request kuota, ID &amp; kode akses disiapkan</span>
                 </div>
                 <span id="status-m1-pill" class="pill pill-on">ON</span>
               </div>
               <div class="market-status-item">
                 <div class="market-info">
                   <strong>Market 2 — Data Mandiri</strong>
-                  <span>Siapkan data sendiri & langsung setor</span>
+                  <span>Siapkan data sendiri &amp; langsung setor</span>
                 </div>
                 <span id="status-m2-pill" class="pill pill-on">ON</span>
               </div>
@@ -169,7 +226,7 @@
         <section id="view-sell" class="tab-view hidden">
           <!-- Banner Ketentuan Wajib -->
           <div class="alert-banner alert-warning">
-            <strong>⚠️ Ketentuan Wajib Kualitas Data</strong>
+            <strong>Ketentuan Wajib Kualitas Data</strong>
             <ul>
               <li>Syarat usia akun minimal kelahiran tahun <strong>2008 atau lebih tua (&le; 2008)</strong>.</li>
               <li>Tahun lahir <strong>&ge; 2009 otomatis ditolak</strong> tanpa kompensasi.</li>
@@ -188,7 +245,7 @@
                   <strong>Market 1</strong>
                   <span id="ch-m1-badge" class="pill pill-on">ON</span>
                 </div>
-                <span class="ch-desc">Data Terjadwal (Request Admin)</span>
+                <span class="ch-desc">Data Terjadwal (Request Kuota)</span>
               </button>
               <button type="button" id="btn-channel-m2" class="channel-btn" onclick="selectMarketChannel('market2')">
                 <div class="ch-top">
@@ -228,10 +285,10 @@
               </form>
             </div>
 
-            <!-- Daftar Tugas & Instruksi dari Admin -->
+            <!-- Daftar Tugas & Instruksi -->
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">2. Daftar Tugas &amp; Instruksi Admin</h2>
+                <h2 class="card-title">2. Daftar Tugas &amp; Instruksi</h2>
               </div>
               <div id="lists-container" class="lists-container">
                 <p class="empty-text">Belum ada request kuota aktif.</p>
@@ -242,8 +299,8 @@
           <!-- ALUR MARKET 2: Banner Info -->
           <div id="m2-workflow" class="hidden">
             <div class="alert-banner alert-info">
-              <strong>ℹ️ Mode Market 2 — Data Mandiri Aktif</strong>
-              <p>Anda dapat menyiapkan data akun sendiri sesuai syarat (&le; 2008) dan langsung menyetorkannya melalui formulir di bawah ini tanpa perlu menunggu kuota admin.</p>
+              <strong>Mode Market 2 — Data Mandiri Aktif</strong>
+              <p>Anda dapat menyiapkan data akun sendiri sesuai syarat (&le; 2008) dan langsung menyetorkannya melalui formulir di bawah ini tanpa menunggu antrean kuota.</p>
             </div>
           </div>
 
@@ -311,132 +368,4 @@
                 <label for="bank-number">Nomor Rekening / Nomor HP E-Wallet</label>
                 <input type="text" id="bank-number" placeholder="Masukkan nomor tujuan" required />
               </div>
-              <div class="form-group">
-                <label for="bank-holder">Atas Nama (Pemilik Rekening)</label>
-                <input type="text" id="bank-holder" placeholder="Nama lengkap sesuai akun" required />
-              </div>
-              <button type="submit" class="btn btn-secondary btn-block">Simpan Rekening</button>
-            </form>
-          </div>
-
-          <!-- Form Ajukan Penarikan -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Ajukan Penarikan Dana</h2>
-            </div>
-            <form id="form-withdraw" onsubmit="handleWithdrawSubmit(event)">
-              <div class="form-group">
-                <label for="wd-amount">Nominal Penarikan (Rp)</label>
-                <input type="number" id="wd-amount" min="20000" step="1000" placeholder="Minimal 20000" required />
-                <div class="preset-row">
-                  <button type="button" class="preset-chip" onclick="setWdAmount(20000)">20k</button>
-                  <button type="button" class="preset-chip" onclick="setWdAmount(50000)">50k</button>
-                  <button type="button" class="preset-chip" onclick="setWdAmount(100000)">100k</button>
-                  <button type="button" class="preset-chip" onclick="setWdMax()">Max</button>
-                </div>
-              </div>
-              <button type="submit" id="btn-submit-wd" class="btn btn-primary btn-block">Ajukan Withdraw Sekarang</button>
-            </form>
-          </div>
-
-          <!-- Riwayat Penarikan -->
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Riwayat Penarikan</h2>
-            </div>
-            <div id="wd-history-list" class="history-list">
-              <p class="empty-text">Belum ada riwayat penarikan.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 4: LIVE CHAT -->
-        <section id="view-chat" class="tab-view hidden">
-          <div class="chat-wrapper">
-            <div class="chat-header-bar">
-              <div>
-                <h2 class="card-title">Live Chat Bantuan Admin</h2>
-                <span class="chat-sub">Terhubung langsung ke Telegram Support</span>
-              </div>
-              <span class="pill pill-on">ONLINE</span>
-            </div>
-
-            <div id="chat-messages" class="chat-messages">
-              <div class="chat-empty">Mulai percakapan dengan admin jika ada kendala tugas atau pencairan.</div>
-            </div>
-
-            <form id="form-chat" class="chat-input-bar" onsubmit="handleSendChat(event)">
-              <input type="text" id="chat-input" placeholder="Tulis pesan untuk admin..." autocomplete="off" required />
-              <button type="submit" class="btn-send-chat" aria-label="Kirim Pesan">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              </button>
-            </form>
-          </div>
-        </section>
-
-        <!-- TAB 5: PROFILE -->
-        <section id="view-profile" class="tab-view hidden">
-          <div class="card">
-            <div class="profile-id-banner">
-              <span class="profile-id-label">Account User ID</span>
-              <div class="profile-id-row">
-                <strong id="profile-uid">USR-000000</strong>
-                <button type="button" class="btn-copy-xs" onclick="copyText(document.getElementById('profile-uid').textContent, 'User ID disalin')">Copy ID</button>
-              </div>
-            </div>
-
-            <form id="form-profile" onsubmit="handleUpdateProfile(event)">
-              <div class="form-group">
-                <label for="prof-name">Nama / Username</label>
-                <input type="text" id="prof-name" required />
-              </div>
-              <div class="form-group">
-                <label for="prof-email">Email</label>
-                <input type="email" id="prof-email" placeholder="email@domain.com" />
-              </div>
-              <div class="form-group">
-                <label for="prof-phone">Nomor HP</label>
-                <input type="tel" id="prof-phone" placeholder="08123456789" />
-              </div>
-              <div class="form-group">
-                <label for="prof-password">Password Baru (Opsional)</label>
-                <input type="password" id="prof-password" minlength="6" placeholder="Kosongkan jika tidak ingin mengubah" />
-              </div>
-              <button type="submit" class="btn btn-primary btn-block">Simpan Profil</button>
-            </form>
-
-            <div class="divider"></div>
-            <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">Sign Out dari Akun</button>
-          </div>
-        </section>
-      </main>
-
-      <!-- Bottom Navigation Bar -->
-      <nav class="bottom-nav" aria-label="Navigasi Utama">
-        <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Home</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="sell" onclick="switchTab('sell')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-          <span>Sell</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="withdraw" onclick="switchTab('withdraw')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          <span>Withdraw</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="chat" onclick="switchTab('chat')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Live Chat</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="profile" onclick="switchTab('profile')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Profile</span>
-        </button>
-      </nav>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+           
