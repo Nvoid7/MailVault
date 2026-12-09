@@ -13,6 +13,8 @@ const MIN_WD = 20000;
    ========================================================================== */
 let currentUser = null;
 let selectedChannel = "market1";
+let activeTab = "home";
+let lastSeenChatCount = 0;
 let marketConfig = {
   storeOpen: true,
   market1: true,
@@ -27,7 +29,15 @@ let syncInterval = null;
 let isPollingMain = false;
 let isPollingChat = false;
 
-const cleanDbUrl = () => DB.replace(/\/+$/, "");
+function getSafeDbUrl() {
+  const raw = String(DB || "").trim();
+  if (!raw || raw.includes("MASUKKAN_URL")) return "";
+  let normalized = raw.replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(normalized)) {
+    normalized = "https://" + normalized;
+  }
+  return normalized;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const savedUid = localStorage.getItem("mailvault_uid");
@@ -39,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================================================
-   HELPER UTILITIES & FIREBASE ATOMIC REST API
+   HELPER UTILITIES & SAFE ATOMIC REST API
    ========================================================================== */
 function formatRupiah(num) {
   const val = Number(num) || 0;
@@ -68,6 +78,14 @@ function showToast(msg, type = "info") {
   window._toastTimer = setTimeout(() => {
     el.classList.add("hidden");
   }, 3200);
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isHidden = input.type === "password";
+  input.type = isHidden ? "text" : "password";
+  btn.style.color = isHidden ? "#60A5FA" : "#64748B";
 }
 
 function copyText(text, label = "Berhasil disalin") {
@@ -107,34 +125,53 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-async function fbGet(path) {
-  const res = await fetch(`${cleanDbUrl()}/${path}.json`);
-  if (!res.ok) throw new Error("Firebase GET failed");
-  return res.json();
+async function dbRequest(path, options = {}, retries = 1) {
+  const baseUrl = getSafeDbUrl();
+  if (!baseUrl) {
+    throw new Error("SERVICE_UNAVAILABLE");
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const res = await fetch(`${baseUrl}/${path}.json`, {
+      ...options,
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) {
+      throw new Error(`HTTP_${res.status}`);
+    }
+    return await res.json();
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (retries > 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      return dbRequest(path, options, retries - 1);
+    }
+    throw new Error("SERVICE_UNAVAILABLE");
+  }
 }
 
-async function fbPatch(path, data) {
-  const res = await fetch(`${cleanDbUrl()}/${path}.json`, {
+const fbGet = (path) => dbRequest(path, { method: "GET" });
+
+const fbPatch = (path, data) =>
+  dbRequest(path, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data)
   });
-  if (!res.ok) throw new Error("Firebase PATCH failed");
-  return res.json();
-}
 
-async function fbPost(path, data) {
-  const res = await fetch(`${cleanDbUrl()}/${path}.json`, {
+const fbPost = (path, data) =>
+  dbRequest(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data)
   });
-  if (!res.ok) throw new Error("Firebase POST failed");
-  return res.json();
-}
 
 async function sendTelegram(botToken, chatId, text, replyToMessageId = null) {
-  if (!botToken || botToken.includes("MASUKKAN_TOKEN")) return null;
+  if (!botToken || botToken.includes("MASUKKAN_TOKEN") || !chatId) return null;
   const payload = {
     chat_id: chatId,
     text: text,
@@ -151,7 +188,6 @@ async function sendTelegram(botToken, chatId, text, replyToMessageId = null) {
     });
     return await res.json();
   } catch (err) {
-    console.error("Telegram send error:", err);
     return null;
   }
 }
@@ -180,6 +216,11 @@ function switchAuthTab(mode) {
 
 async function handleRegister(e) {
   e.preventDefault();
+  if (!navigator.onLine) {
+    showToast("Perangkat sedang offline. Periksa jaringan internet Anda.", "error");
+    return;
+  }
+
   const name = document.getElementById("reg-name").value.trim();
   const rawId = document.getElementById("reg-identity").value.trim();
   const password = document.getElementById("reg-password").value;
@@ -190,18 +231,19 @@ async function handleRegister(e) {
   }
 
   const norm = normalizeIdentity(rawId);
-  if (!norm.value) {
+  if (!norm.value || (norm.type === "phone" && norm.value.length < 8)) {
     showToast("Format Nomor HP atau Email tidak valid", "error");
     return;
   }
 
   const btn = document.getElementById("btn-register-submit");
   btn.disabled = true;
-  btn.textContent = "Memproses...";
+  btn.textContent = "Membuat Akun...";
 
   try {
     const users = (await fbGet("users")) || {};
     const exists = Object.values(users).some((u) => {
+      if (!u) return false;
       if (norm.type === "email" && u.email === norm.value) return true;
       if (norm.type === "phone" && u.phone === norm.value) return true;
       return false;
@@ -209,8 +251,6 @@ async function handleRegister(e) {
 
     if (exists) {
       showToast("Email atau Nomor HP sudah terdaftar!", "error");
-      btn.disabled = false;
-      btn.textContent = "Buat Akun Baru";
       return;
     }
 
@@ -232,7 +272,7 @@ async function handleRegister(e) {
     showToast("Akun berhasil dibuat!", "success");
     await bootSession(uid);
   } catch (err) {
-    showToast("Gagal mendaftar. Periksa koneksi / URL Firebase.", "error");
+    showToast("Server sedang sibuk. Silakan coba beberapa saat lagi.", "error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Buat Akun Baru";
@@ -241,17 +281,28 @@ async function handleRegister(e) {
 
 async function handleLogin(e) {
   e.preventDefault();
+  if (!navigator.onLine) {
+    showToast("Perangkat sedang offline. Periksa jaringan internet Anda.", "error");
+    return;
+  }
+
   const rawId = document.getElementById("login-identity").value.trim();
   const password = document.getElementById("login-password").value;
   const norm = normalizeIdentity(rawId);
 
+  if (!norm.value) {
+    showToast("Masukkan Nomor HP atau Email yang valid", "error");
+    return;
+  }
+
   const btn = document.getElementById("btn-login-submit");
   btn.disabled = true;
-  btn.textContent = "Memeriksa...";
+  btn.textContent = "Memverifikasi...";
 
   try {
     const users = (await fbGet("users")) || {};
     const matched = Object.values(users).find((u) => {
+      if (!u) return false;
       const idMatch =
         (norm.type === "email" && u.email === norm.value) ||
         (norm.type === "phone" && u.phone === norm.value);
@@ -259,17 +310,15 @@ async function handleLogin(e) {
     });
 
     if (!matched) {
-      showToast("Identitas atau password salah!", "error");
-      btn.disabled = false;
-      btn.textContent = "Masuk ke Akun";
+      showToast("Nomor HP / Email atau password salah!", "error");
       return;
     }
 
     localStorage.setItem("mailvault_uid", matched.uid);
-    showToast(`Selamat datang, ${matched.name}!`, "success");
+    showToast(`Selamat datang kembali, ${matched.name}!`, "success");
     await bootSession(matched.uid);
   } catch (err) {
-    showToast("Gagal login. Periksa koneksi Firebase.", "error");
+    showToast("Server sedang sibuk. Silakan coba beberapa saat lagi.", "error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Masuk ke Akun";
@@ -285,6 +334,7 @@ function showAuthView() {
 function logoutUser() {
   localStorage.removeItem("mailvault_uid");
   currentUser = null;
+  lastSeenChatCount = 0;
   showAuthView();
   showToast("Anda telah keluar dari akun");
 }
@@ -307,20 +357,20 @@ async function bootSession(uid) {
     populateProfileForm();
     populateBankForm();
 
-    await syncAllData();
+    await syncAllData(true);
     if (syncInterval) clearInterval(syncInterval);
     syncInterval = setInterval(() => {
-      syncAllData();
+      syncAllData(false);
       pollTelegramMain();
       pollTelegramChat();
     }, 4000);
   } catch (err) {
-    showToast("Gagal memuat sesi pengguna", "error");
+    showToast("Gagal memuat sesi. Silakan login kembali.", "error");
     showAuthView();
   }
 }
 
-async function syncAllData() {
+async function syncAllData(isInitial = false) {
   if (!currentUser) return;
   try {
     const [freshUser, cfg, reqs, lists, reps, wds, chats] = await Promise.all([
@@ -367,6 +417,13 @@ async function syncAllData() {
     }
 
     userChats = chats || {};
+    const chatCount = Object.keys(userChats).length;
+    if (isInitial || activeTab === "chat") {
+      lastSeenChatCount = chatCount;
+      document.getElementById("chat-unread-dot").classList.add("hidden");
+    } else if (chatCount > lastSeenChatCount) {
+      document.getElementById("chat-unread-dot").classList.remove("hidden");
+    }
 
     renderTopbar();
     renderHome();
@@ -374,7 +431,7 @@ async function syncAllData() {
     renderWithdraw();
     renderChat();
   } catch (err) {
-    console.error("Sync error:", err);
+    // Silent background sync retry
   }
 }
 
@@ -382,6 +439,7 @@ async function syncAllData() {
    NAVIGATION TABS
    ========================================================================== */
 function switchTab(tabName) {
+  activeTab = tabName;
   document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
   document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
 
@@ -391,6 +449,8 @@ function switchTab(tabName) {
   if (targetNav) targetNav.classList.add("active");
 
   if (tabName === "chat") {
+    lastSeenChatCount = Object.keys(userChats).length;
+    document.getElementById("chat-unread-dot").classList.add("hidden");
     scrollChatToBottom();
   }
 }
@@ -440,7 +500,6 @@ function renderHome() {
   m2Pill.textContent = m2Active ? "ON" : "OFF";
   m2Pill.className = `pill ${m2Active ? "pill-on" : "pill-off"}`;
 
-  // Ringkasan Item berdasarkan status laporan
   let pending = 0, checked = 0, accepted = 0, rejected = 0;
   Object.values(userReports).forEach((rep) => {
     const cnt = Number(rep.count) || 0;
@@ -449,6 +508,9 @@ function renderHome() {
     else if (rep.status === "accepted") accepted += cnt;
     else if (rep.status === "rejected") rejected += cnt;
   });
+
+  const pendingEstRp = (pending + checked) * RATE;
+  document.getElementById("home-pending-est").textContent = `Est. Pending: ${formatRupiah(pendingEstRp)}`;
 
   document.getElementById("sum-pending").textContent = pending;
   document.getElementById("sum-checked").textContent = checked;
@@ -568,10 +630,10 @@ async function handleRequestQuota(e) {
       `Balas dengan:\n<code>/kirim ${reqId}</code> diikuti list item\natau <code>/tolak ${reqId}</code>`;
 
     await sendTelegram(BOT_MAIN, ADMIN_CHAT_ID, tgMsg);
-    showToast(`Request ${reqId} terkirim ke admin!`, "success");
-    await syncAllData();
+    showToast(`Request ${reqId} berhasil dikirim!`, "success");
+    await syncAllData(false);
   } catch (err) {
-    showToast("Gagal mengirim request kuota", "error");
+    showToast("Gagal mengirim request. Coba lagi.", "error");
   } finally {
     btn.disabled = false;
   }
@@ -588,23 +650,23 @@ function renderAdminTaskLists() {
 
   container.innerHTML = sortedReqs.map((req) => {
     const listData = emailLists[req.reqId];
-    let statusBadge = `<span class="badge badge-warning">MENUNGGU ADMIN</span>`;
-    let bodyHtml = `<p class="empty-text">Permintaan ${req.qty} item sedang diproses admin...</p>`;
+    let statusBadge = `<span class="badge badge-warning">MENUNGGU PROSES</span>`;
+    let bodyHtml = `<p class="empty-text">Permintaan ${req.qty} item sedang disiapkan...</p>`;
 
     if (req.status === "rejected") {
       statusBadge = `<span class="badge badge-danger">DITOLAK</span>`;
       bodyHtml = `
         <div class="alert-banner alert-danger">
-          <strong>Request Ditolak Admin</strong>
+          <strong>Request Ditolak</strong>
           <p>Permintaan kuota ini ditolak. Silakan ajukan request baru sesuai ketentuan.</p>
         </div>
       `;
     } else if (req.status === "sent" && listData && Array.isArray(listData.items)) {
-      statusBadge = `<span class="badge badge-success">TERKIRIM (${listData.items.length} ITEM)</span>`;
+      statusBadge = `<span class="badge badge-success">TERSEDIA (${listData.items.length} ITEM)</span>`;
 
       const noteHtml = listData.note
         ? `<div class="access-rule-box">
-             <strong>🔑 ATURAN KODE AKSES WAJIB</strong>
+             <strong>ATURAN KODE AKSES WAJIB</strong>
              <span>${escapeHtml(listData.note)}</span>
            </div>`
         : "";
@@ -639,7 +701,6 @@ function renderAdminTaskLists() {
         }
       }).join("");
 
-      const rawJoined = listData.items.join("\n");
       bodyHtml = `
         ${noteHtml}
         <div class="task-item-list">${itemsCards}</div>
@@ -747,9 +808,9 @@ async function handleDepositSubmit(e) {
     document.getElementById("deposit-textarea").value = "";
     updateDepositLineCount();
     showToast(`Laporan ${depId} berhasil disetor!`, "success");
-    await syncAllData();
+    await syncAllData(false);
   } catch (err) {
-    showToast("Gagal mengirim laporan setoran", "error");
+    showToast("Gagal mengirim laporan. Coba lagi.", "error");
   } finally {
     btn.disabled = false;
   }
@@ -813,7 +874,7 @@ async function handleSaveBank(e) {
     currentUser.bank = bankData;
     showToast("Rekening tujuan berhasil disimpan!", "success");
   } catch (err) {
-    showToast("Gagal menyimpan rekening", "error");
+    showToast("Gagal menyimpan rekening. Coba lagi.", "error");
   }
 }
 
@@ -850,12 +911,10 @@ async function handleWithdrawSubmit(e) {
   btn.disabled = true;
 
   try {
-    // Re-fetch saldo terbaru untuk menghindari race condition
     const latestUser = await fbGet(`users/${currentUser.uid}`);
     const latestBal = Number(latestUser.balance) || 0;
     if (amount > latestBal) {
       showToast("Saldo tidak mencukupi!", "error");
-      btn.disabled = false;
       return;
     }
 
@@ -873,7 +932,6 @@ async function handleWithdrawSubmit(e) {
       createdAt: Date.now()
     };
 
-    // Atomic PATCH saldo user & node withdraw
     await fbPatch(`users/${currentUser.uid}`, { balance: newBalance });
     await fbPatch(`withdraws/${wdId}`, wdObj);
 
@@ -891,9 +949,9 @@ async function handleWithdrawSubmit(e) {
 
     document.getElementById("wd-amount").value = "";
     showToast(`Pengajuan withdraw ${wdId} berhasil dikirim!`, "success");
-    await syncAllData();
+    await syncAllData(false);
   } catch (err) {
-    showToast("Gagal memproses penarikan dana", "error");
+    showToast("Gagal memproses penarikan. Coba lagi.", "error");
   } finally {
     btn.disabled = false;
   }
@@ -940,7 +998,7 @@ function renderChat() {
   const msgs = Object.values(userChats).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
   if (msgs.length === 0) {
-    box.innerHTML = `<div class="chat-empty">Mulai percakapan dengan admin jika ada kendala tugas atau pencairan.</div>`;
+    box.innerHTML = `<div class="chat-empty">Mulai percakapan jika Anda membutuhkan bantuan terkait tugas atau penarikan dana.</div>`;
     return;
   }
 
@@ -991,10 +1049,10 @@ async function handleSendChat(e) {
       `<i>Reply pesan ini langsung atau ketik:</i>\n<code>/balas ${currentUser.uid} pesan...</code>`;
 
     await sendTelegram(BOT_CHAT, ADMIN_CHAT_ID, tgMsg);
-    await syncAllData();
+    await syncAllData(false);
     scrollChatToBottom();
   } catch (err) {
-    showToast("Gagal mengirim pesan", "error");
+    showToast("Gagal mengirim pesan. Coba lagi.", "error");
   }
 }
 
@@ -1038,7 +1096,7 @@ async function handleUpdateProfile(e) {
     renderTopbar();
     showToast("Profil berhasil diperbarui!", "success");
   } catch (err) {
-    showToast("Gagal memperbarui profil", "error");
+    showToast("Gagal memperbarui profil. Coba lagi.", "error");
   }
 }
 
@@ -1057,7 +1115,6 @@ async function pollTelegramMain() {
     if (data.ok && Array.isArray(data.result) && data.result.length > 0) {
       for (const update of data.result) {
         const nextOffset = update.update_id + 1;
-        // Simpan offset terlebih dahulu sebelum memproses untuk mencegah duplikasi
         await fbPatch("botOffset", { main: nextOffset });
 
         const msg = update.message;
@@ -1068,7 +1125,7 @@ async function pollTelegramMain() {
       }
     }
   } catch (err) {
-    console.error("Bot 1 polling error:", err);
+    // Silent polling error
   } finally {
     isPollingMain = false;
   }
@@ -1080,9 +1137,7 @@ async function executeBotMainCommand(text) {
   const parts = firstLine.split(/\s+/);
   const cmd = parts[0].toLowerCase();
   const arg1 = parts[1] || "";
-  const arg2 = (parts[2] || "").toLowerCase();
 
-  // /start atau /help
   if (cmd === "/start" || cmd === "/help") {
     const helpText =
       `🤖 <b>PANDUAN ADMIN MAILVAULT (BOT 1)</b>\n\n` +
@@ -1105,7 +1160,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /open & /close
   if (cmd === "/open") {
     await fbPatch("marketConfig", { storeOpen: true });
     await sendTelegram(BOT_MAIN, ADMIN_CHAT_ID, "✅ Status layanan diubah menjadi <b>OPEN</b>.");
@@ -1118,7 +1172,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /m1 on|off & /m2 on|off
   if (cmd === "/m1" && (arg1.toLowerCase() === "on" || arg1.toLowerCase() === "off")) {
     const val = arg1.toLowerCase() === "on";
     await fbPatch("marketConfig", { market1: val });
@@ -1133,7 +1186,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /kirim REQ-xxxxxx
   if (cmd === "/kirim" && arg1) {
     const reqId = arg1.toUpperCase();
     const reqData = await fbGet(`requests/${reqId}`);
@@ -1159,7 +1211,6 @@ async function executeBotMainCommand(text) {
       return;
     }
 
-    // Auto-deteksi jika semua baris memakai kode akses yang sama setelah "/"
     const codes = items
       .filter((it) => it.includes("/"))
       .map((it) => it.slice(it.indexOf("/") + 1).trim());
@@ -1188,7 +1239,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /tolak REQ-xxxxxx
   if (cmd === "/tolak" && arg1) {
     const reqId = arg1.toUpperCase();
     const reqData = await fbGet(`requests/${reqId}`);
@@ -1201,7 +1251,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /check DEP-xxxxxx
   if (cmd === "/check" && arg1) {
     const depId = arg1.toUpperCase();
     const rep = await fbGet(`reports/${depId}`);
@@ -1214,7 +1263,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /acc DEP-xxxxxx (1x credit menggunakan flag credited: true)
   if (cmd === "/acc" && arg1) {
     const depId = arg1.toUpperCase();
     const rep = await fbGet(`reports/${depId}`);
@@ -1223,7 +1271,7 @@ async function executeBotMainCommand(text) {
       return;
     }
     if (rep.credited === true || rep.status === "accepted") {
-      await sendTelegram(BOT_MAIN, ADMIN_CHAT_ID, `⚠️ Laporan <code>${depId}</code> sudah pernah di-ACC sebelumnya (saldo tidak digandakan).`);
+      await sendTelegram(BOT_MAIN, ADMIN_CHAT_ID, `⚠️ Laporan <code>${depId}</code> sudah pernah di-ACC sebelumnya.`);
       return;
     }
 
@@ -1253,7 +1301,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /reject DEP-xxxxxx
   if (cmd === "/reject" && arg1) {
     const depId = arg1.toUpperCase();
     const rep = await fbGet(`reports/${depId}`);
@@ -1266,7 +1313,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /wd_ok WD-xxxxxx
   if (cmd === "/wd_ok" && arg1) {
     const wdId = arg1.toUpperCase();
     const wd = await fbGet(`withdraws/${wdId}`);
@@ -1279,7 +1325,6 @@ async function executeBotMainCommand(text) {
     return;
   }
 
-  // /wd_no WD-xxxxxx (1x refund menggunakan flag refunded: true)
   if (cmd === "/wd_no" && arg1) {
     const wdId = arg1.toUpperCase();
     const wd = await fbGet(`withdraws/${wdId}`);
@@ -1332,7 +1377,7 @@ async function pollTelegramChat() {
       }
     }
   } catch (err) {
-    console.error("Bot 2 polling error:", err);
+    // Silent polling error
   } finally {
     isPollingChat = false;
   }
@@ -1343,16 +1388,13 @@ async function executeBotChatReply(msg) {
   let targetUid = null;
   let replyContent = "";
 
-  // Mode 1: Perintah /balas USR-xxxxxxxxx pesan...
   if (/^\/balas\s+/i.test(text)) {
     const match = text.match(/^\/balas\s+(USR-\d+)\s+([\s\S]+)/i);
     if (match) {
       targetUid = match[1];
       replyContent = match[2].trim();
     }
-  }
-  // Mode 2: Direct Reply pada pesan notifikasi chat dari Bot 2
-  else if (msg.reply_to_message && msg.reply_to_message.text) {
+  } else if (msg.reply_to_message && msg.reply_to_message.text) {
     const uidMatch = msg.reply_to_message.text.match(/(USR-\d+)/);
     if (uidMatch) {
       targetUid = uidMatch[1];
