@@ -2,362 +2,152 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MailVault — Gmail Deposit & Instant Payout</title>
-  <style>
-    :root {
-      --bg: #060b14;
-      --surface: #0d1525;
-      --surface-2: #070c16;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --blue: #2563eb;
-      --blue-light: #60a5fa;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-    .hidden { display: none !important; }
-    .container {
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .hero {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #0284c7);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-
-    /* Typography */
-    .title-lg { font-size: 20px; font-weight: 800; }
-    .title-md { font-size: 15px; font-weight: 700; }
-    .text-xs { font-size: 12px; }
-    .text-2xs { font-size: 11px; }
-    .muted { color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .b-green { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
-    .b-red { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-    .b-amber { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-    .b-blue { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid rgba(37,99,235,0.4); }
-
-    /* Inputs & Buttons */
-    label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      padding: 11px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
-    button {
-      border: none;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    button:active { opacity: 0.85; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      color: #fff;
-    }
-    .btn-secondary {
-      background: #1e293b;
-      color: #e2e8f0;
-      padding: 10px 12px;
-    }
-    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
-
-    /* Top Header & Bottom Nav */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(6, 11, 20, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 440px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .main-wrap { padding-bottom: 92px; }
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: #0a111e;
-      border-top: 1px solid var(--border);
-      padding: 8px 6px;
-    }
-    .bottom-nav-inner {
-      max-width: 440px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-    }
-    .nav-item {
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 10px;
-    }
-    .nav-item.active { background: var(--blue); color: #fff; }
-
-    /* Sub-boxes */
-    .sub-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .market-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .market-btn.selected {
-      background: rgba(37, 99, 235, 0.16);
-      border-color: var(--blue);
-    }
-
-    /* Chat */
-    .chat-box {
-      height: 340px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 12px; word-break: break-word; }
-    .msg-user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
-    .msg-support { align-self: flex-start; background: #1e293b; color: #f1f5f9; border-bottom-left-radius: 4px; }
-    .msg-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 99;
-      background: #0f172a;
-      border: 1px solid var(--blue);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      max-width: 90%;
-      text-align: center;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MailVault — Gmail Deposit &amp; Instant Payout</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <div id="toast" class="hidden"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <!-- ================= AUTH VIEW ================= -->
-  <div id="auth-view" class="container" style="padding-top: 40px;">
-    <div class="card">
-      <div class="row" style="margin-bottom: 18px;">
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="row sp" style="margin-bottom: 18px;">
         <div>
-          <div class="title-lg">MailVault</div>
-          <div class="text-xs" style="color: var(--blue-light);">Gmail Deposit & Instant Payout</div>
+          <div class="brand-logo">Mail<span>Vault</span></div>
+          <div class="text-xs text-accent">Gmail Deposit &amp; Instant Payout</div>
         </div>
-        <span class="badge b-blue">Rp 1,500 / acct</span>
+        <span class="badge b-blue">Rp 1.500 / akun</span>
       </div>
 
-      <div class="grid-2" style="background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 16px;">
-        <button type="button" id="tab-login-btn" class="btn-primary" style="padding: 9px;" onclick="setAuthTab('login')">Sign In</button>
-        <button type="button" id="tab-reg-btn" class="btn-secondary" style="padding: 9px; background: transparent;" onclick="setAuthTab('register')">Create Account</button>
+      <div class="seg-tabs">
+        <button type="button" id="tab-login-btn" class="seg-btn active" onclick="setAuthTab('login')">Sign In</button>
+        <button type="button" id="tab-reg-btn" class="seg-btn" onclick="setAuthTab('register')">Create Account</button>
       </div>
 
       <form id="form-login" onsubmit="doLogin(event)">
-        <div style="margin-bottom: 12px;">
-          <label>Nomor HP atau Email</label>
-          <input id="login-id" type="text" required placeholder="08123456789 atau email@gmail.com" />
+        <div class="field">
+          <label for="login-id">Nomor HP atau Email</label>
+          <input id="login-id" type="text" required autocomplete="username" placeholder="08123456789 atau email@gmail.com" />
         </div>
-        <div style="margin-bottom: 16px;">
-          <label>Password</label>
-          <input id="login-pass" type="password" required placeholder="Masukkan password" />
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan password" />
         </div>
-        <button id="btn-login" type="submit" class="btn-primary">Sign In</button>
+        <button id="btn-login" type="submit" class="btn btn-primary w-full">Sign In</button>
       </form>
 
       <form id="form-register" class="hidden" onsubmit="doRegister(event)">
-        <div style="margin-bottom: 12px;">
-          <label>Nama Lengkap / Username</label>
+        <div class="field">
+          <label for="reg-name">Nama Lengkap / Username</label>
           <input id="reg-name" type="text" required placeholder="Contoh: Billy" />
         </div>
-        <div style="margin-bottom: 12px;">
-          <label>Nomor HP atau Email</label>
+        <div class="field">
+          <label for="reg-id">Nomor HP atau Email</label>
           <input id="reg-id" type="text" required placeholder="08123456789 atau email@gmail.com" />
         </div>
-        <div style="margin-bottom: 16px;">
-          <label>Password (Min. 6 karakter)</label>
+        <div class="field">
+          <label for="reg-pass">Password (Min. 6 karakter)</label>
           <input id="reg-pass" type="password" minlength="6" required placeholder="Minimal 6 karakter" />
         </div>
-        <button id="btn-register" type="submit" class="btn-primary">Create Account</button>
+        <button id="btn-register" type="submit" class="btn btn-primary w-full">Create Account</button>
       </form>
     </div>
   </div>
 
   <!-- ================= APP VIEW ================= -->
-  <div id="app-view" class="hidden main-wrap">
+  <div id="app-view" class="app-shell hidden">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="title-md" style="letter-spacing: 0.5px;">MAILVAULT</div>
+        <div class="brand-sm">Mail<span>Vault</span></div>
         <div class="row" style="gap: 8px;">
           <span id="badge-store" class="badge b-green">OPEN</span>
-          <span id="hdr-user" class="text-xs" style="font-weight: 700;">User</span>
-          <button type="button" class="btn-secondary btn-sm" onclick="doLogout()">Keluar</button>
+          <span id="hdr-user" class="text-xs font-bold">User</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="doLogout()">Keluar</button>
         </div>
       </div>
     </header>
 
-    <div class="container">
+    <main class="main-content">
       <!-- CLOSED BANNER -->
-      <div id="closed-banner" class="card hidden" style="border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12);">
-        <div class="title-md" style="color: #fca5a5; margin-bottom: 4px;">🔒 Market Sedang Tutup (Offline)</div>
-        <div class="text-xs" style="color: #fecaca;">Request kuota & setoran baru ditutup sementara. Kamu tetap bisa cek riwayat atau kirim pesan lewat Live Chat.</div>
+      <div id="closed-banner" class="banner-danger hidden">
+        <div class="font-bold" style="margin-bottom: 3px;">🔒 Layanan Sedang Tutup (Offline)</div>
+        <div class="text-xs">Request kuota &amp; setoran baru ditutup sementara. Kamu tetap bisa cek riwayat atau kirim pesan lewat Live Chat.</div>
       </div>
 
       <!-- TAB: HOME -->
-      <section id="view-home">
-        <div class="hero">
-          <div class="row" style="margin-bottom: 6px;">
-            <span class="text-2xs" style="font-weight: 700; text-transform: uppercase; opacity: 0.9;">Available Balance</span>
-            <span id="hero-pill" class="badge" style="background: rgba(255,255,255,0.2); color: #fff;">Market Open</span>
+      <section id="view-home" class="tab-view">
+        <div class="hero-card">
+          <div class="row sp" style="margin-bottom: 6px;">
+            <span class="text-2xs font-bold uppercase" style="opacity: 0.9;">Available Balance</span>
+            <span id="hero-pill" class="badge hero-badge">Market Open</span>
           </div>
-          <div id="val-balance" style="font-size: 30px; font-weight: 800; margin-bottom: 4px;">Rp 0</div>
-          <div class="text-xs" style="opacity: 0.9; margin-bottom: 16px;">Rate: <strong>Rp 1,500</strong> / akun Gmail diterima</div>
+          <div id="val-balance" class="hero-amount">Rp 0</div>
+          <div class="text-xs" style="opacity: 0.92; margin-bottom: 16px;">Rate: <strong>Rp 1.500</strong> / akun Gmail diterima</div>
           <div class="grid-2">
-            <button type="button" onclick="goTab('sell')" style="background: rgba(255,255,255,0.2); color: #fff; padding: 10px;">Sell Gmail +</button>
-            <button type="button" onclick="goTab('withdraw')" style="background: #fff; color: #1d4ed8; padding: 10px;">Withdraw ↗</button>
+            <button type="button" class="btn hero-btn-glass" onclick="goTab('sell')">Sell Gmail +</button>
+            <button type="button" class="btn hero-btn-white" onclick="goTab('withdraw')">Withdraw ↗</button>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-bottom: 14px;">
-          <div class="card" style="margin-bottom: 0;">
-            <div class="text-2xs muted">Accepted Gmail</div>
-            <div id="val-accepted" class="title-lg" style="margin: 4px 0;">0</div>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="card mb-0">
+            <div class="text-2xs muted">Approved Gmail</div>
+            <div id="val-accepted" class="stat-num">0</div>
             <div class="text-2xs muted">akun terverifikasi</div>
           </div>
-          <div class="card" style="margin-bottom: 0;">
+          <div class="card mb-0">
             <div class="text-2xs muted">Total Earnings</div>
-            <div id="val-earnings" class="title-lg" style="margin: 4px 0;">Rp 0</div>
+            <div id="val-earnings" class="stat-num">Rp 0</div>
             <div class="text-2xs muted">total pendapatan</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom: 10px;">
-            <div class="title-md">Status Market</div>
-            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
+          <div class="row sp" style="margin-bottom: 10px;">
+            <div class="card-title">Status Market</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
           <div id="home-markets"></div>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom: 10px;">
-            <div class="title-md">Ringkasan Setoran</div>
+          <div class="row sp" style="margin-bottom: 10px;">
+            <div class="card-title">Ringkasan Setoran</div>
             <span id="val-batches" class="text-2xs muted">0 batch</span>
           </div>
           <div class="grid-2">
-            <div class="sub-box"><div id="cnt-pending" class="title-md">0</div><div class="text-2xs muted">Pending</div></div>
-            <div class="sub-box"><div id="cnt-checked" class="title-md">0</div><div class="text-2xs muted">Checked</div></div>
-            <div class="sub-box"><div id="cnt-accepted" class="title-md" style="color:#34d399;">0</div><div class="text-2xs muted">Accepted</div></div>
-            <div class="sub-box"><div id="cnt-rejected" class="title-md" style="color:#f87171;">0</div><div class="text-2xs muted">Rejected</div></div>
+            <div class="sub-box">
+              <div id="cnt-pending" class="stat-md text-amber">0</div>
+              <div class="text-2xs muted">Pending</div>
+            </div>
+            <div class="sub-box">
+              <div id="cnt-checked" class="stat-md text-accent">0</div>
+              <div class="text-2xs muted">Checked</div>
+            </div>
+            <div class="sub-box">
+              <div id="cnt-accepted" class="stat-md text-green">0</div>
+              <div class="text-2xs muted">Accepted</div>
+            </div>
+            <div class="sub-box">
+              <div id="cnt-rejected" class="stat-md text-red">0</div>
+              <div class="text-2xs muted">Rejected</div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- TAB: SELL -->
-      <section id="view-sell" class="hidden">
-        <div class="card" style="border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1);">
-          <div class="text-xs" style="font-weight: 700; color: #fcd34d; margin-bottom: 3px;">⚠️ Aturan Wajib Tahun Lahir</div>
-          <div class="text-2xs" style="color: #fef3c7;">Semua Gmail wajib memakai <strong>tahun lahir 2008 atau lebih tua (≤ 2008)</strong>. Tahun lahir ≥ 2009 otomatis ditolak.</div>
+      <section id="view-sell" class="tab-view hidden">
+        <div class="banner-warn">
+          <div class="font-bold text-xs" style="margin-bottom: 3px;">⚠️ Aturan Wajib Tahun Lahir</div>
+          <div class="text-2xs">Semua Gmail wajib memakai <strong>tahun lahir 2008 atau lebih tua (≤ 2008)</strong>. Tahun lahir ≥ 2009 otomatis ditolak dan tidak dibayar.</div>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom: 10px;">
-            <div class="title-md">Pilih Market</div>
-            <span class="text-2xs" style="color: var(--blue-light); font-weight: 700;">Rp 1,500 / acct</span>
+          <div class="row sp" style="margin-bottom: 10px;">
+            <div class="card-title">Pilih Market</div>
+            <span class="text-2xs text-accent font-bold">Rp 1.500 / akun</span>
           </div>
           <div id="sell-markets"></div>
         </div>
@@ -365,84 +155,76 @@
         <!-- MARKET 1 WORKFLOW -->
         <div id="m1-section">
           <div class="card">
-            <div class="title-md" style="margin-bottom: 4px;">1. Request Daftar Email (Market 1)</div>
-            <div class="text-2xs muted" style="margin-bottom: 12px;">Alamat email & password disiapkan oleh admin.</div>
-            <label>Jumlah Email</label>
+            <div class="card-title" style="margin-bottom: 4px;">1. Request Daftar Email (Market 1)</div>
+            <div class="text-2xs muted" style="margin-bottom: 12px;">Alamat email &amp; password disiapkan oleh admin.</div>
+            <label for="req-qty">Jumlah Email</label>
             <div class="row" style="margin-bottom: 8px;">
-              <button type="button" class="btn-secondary" style="width: 44px;" onclick="changeQty(-1)">-</button>
-              <input id="req-qty" type="number" min="1" max="100" value="5" style="text-align: center; font-weight: 700;" oninput="updateEst()" />
-              <button type="button" class="btn-secondary" style="width: 44px;" onclick="changeQty(1)">+</button>
+              <button type="button" class="btn btn-ghost qty-step" onclick="changeQty(-1)">-</button>
+              <input id="req-qty" type="number" min="1" max="100" value="5" class="text-center font-bold mb-0" oninput="updateEst()" />
+              <button type="button" class="btn btn-ghost qty-step" onclick="changeQty(1)">+</button>
             </div>
-            <div class="row" style="margin-bottom: 12px;">
+            <div class="row sp" style="margin-bottom: 12px;">
               <div class="row" style="gap: 6px;">
-                <button type="button" class="btn-secondary btn-sm" onclick="setQty(5)">5</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="setQty(10)">10</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="setQty(20)">20</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(5)">5</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(10)">10</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(20)">20</button>
               </div>
-              <span class="text-2xs muted">Estimasi: <strong id="est-text" style="color: var(--blue-light);">Rp 7,500</strong></span>
+              <span class="text-2xs muted">Estimasi: <strong id="est-text" class="text-accent">Rp 7.500</strong></span>
             </div>
-            <button type="button" class="btn-primary" onclick="requestQuota()">Request Daftar Email</button>
+            <button type="button" id="btn-req-quota" class="btn btn-primary w-full" onclick="requestQuota()">Request Daftar Email</button>
           </div>
 
           <div class="card">
-            <div class="row" style="margin-bottom: 8px;">
-              <div>
-                <div class="title-md">2. Daftar Email & Password</div>
-                <div id="req-status-lbl" class="text-2xs muted">Belum ada request</div>
-              </div>
-              <div id="req-actions" class="row hidden" style="gap: 6px;">
-                <button type="button" class="btn-secondary btn-sm" style="background: rgba(16,185,129,0.2); color: #34d399;" onclick="fillDeposit()">Isi Setoran</button>
-                <button type="button" class="btn-secondary btn-sm" onclick="copyAll()">Copy All</button>
-              </div>
+            <div class="row sp" style="margin-bottom: 10px;">
+              <div class="card-title">2. Daftar Email &amp; Password dari Admin</div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Cek Daftar</button>
             </div>
-            <div id="pass-rule-box" class="sub-box hidden" style="border-color: rgba(37,99,235,0.45); margin-bottom: 10px;">
-              <div class="text-2xs" style="color: var(--blue-light); font-weight: 700;">🔑 ATURAN PASSWORD WAJIB</div>
-              <div id="pass-rule-val" class="text-xs" style="font-weight: 600; margin-top: 2px;"></div>
+            <div id="lists-container">
+              <div class="empty">Belum ada daftar email aktif. Ajukan jumlah di atas untuk mendapatkan list Gmail.</div>
             </div>
-            <div id="assigned-box" class="sub-box text-xs muted">Belum ada daftar email aktif.</div>
           </div>
         </div>
 
         <!-- MARKET 2 INFO -->
-        <div id="m2-section" class="card hidden" style="border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.08);">
-          <div class="title-md" style="color: #34d399; margin-bottom: 4px;">✨ Market 2 — Email Bebas</div>
-          <div class="text-2xs" style="color: #d1fae5;">Buat alamat Gmail & password bebas (tahun lahir ≤ 2008, tanpa nomor HP terkunci), lalu langsung setor di bawah.</div>
+        <div id="m2-section" class="banner-info hidden">
+          <div class="font-bold text-xs" style="margin-bottom: 3px;">✨ Market 2 — Email Bebas</div>
+          <div class="text-2xs">Buat alamat Gmail &amp; password bebas (tahun lahir ≤ 2008, tanpa nomor HP terkunci), lalu langsung setor di bawah.</div>
         </div>
 
         <!-- FORM SETOR -->
         <div class="card">
-          <div class="row" style="margin-bottom: 6px;">
-            <div id="dep-title" class="title-md">3. Setor Akun Gmail</div>
-            <span id="dep-count" class="text-2xs" style="color: var(--blue-light); font-weight: 700;">0 akun</span>
+          <div class="row sp" style="margin-bottom: 6px;">
+            <div id="dep-title" class="card-title">3. Setor Akun Gmail</div>
+            <span id="dep-count" class="text-2xs text-accent font-bold">0 akun</span>
           </div>
-          <div class="text-2xs muted" style="margin-bottom: 10px;">Format 1 akun per baris: <span class="mono" style="color: #93c5fd;">email@gmail.com/password</span></div>
-          <textarea id="dep-input" rows="4" class="mono" placeholder="contoh1@gmail.com/Pass1234&#10;contoh2@gmail.com/Pass1234" oninput="countDepLines()" style="margin-bottom: 12px;"></textarea>
-          <button type="button" class="btn-primary" onclick="submitDeposit()">Submit Deposit</button>
+          <div class="text-2xs muted" style="margin-bottom: 10px;">Format 1 akun per baris: <span class="mono text-accent">email@gmail.com/password</span></div>
+          <textarea id="dep-input" rows="5" class="mono" placeholder="contoh1@gmail.com/Pass1234&#10;contoh2@gmail.com/Pass1234" oninput="countDepLines()"></textarea>
+          <button type="button" id="btn-submit-dep" class="btn btn-primary w-full" onclick="submitDeposit()">Submit Deposit</button>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom: 10px;">
-            <div class="title-md">Riwayat Setoran</div>
-            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
+          <div class="row sp" style="margin-bottom: 10px;">
+            <div class="card-title">Riwayat Setoran</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
           <div id="dep-history"></div>
         </div>
       </section>
 
       <!-- TAB: WITHDRAW -->
-      <section id="view-withdraw" class="hidden">
-        <div class="card row">
+      <section id="view-withdraw" class="tab-view hidden">
+        <div class="card row sp">
           <div>
             <div class="text-2xs muted">Saldo Dapat Ditarik</div>
-            <div id="wd-balance" class="title-lg" style="margin-top: 2px;">Rp 0</div>
+            <div id="wd-balance" class="stat-num" style="margin-top: 2px;">Rp 0</div>
           </div>
-          <span class="badge b-blue">Min Rp 20,000</span>
+          <span class="badge b-blue">Min Rp 20.000</span>
         </div>
 
         <div class="card">
-          <div class="title-md" style="margin-bottom: 12px;">Tujuan Pencairan</div>
-          <div style="margin-bottom: 10px;">
-            <label>E-Wallet / Bank</label>
+          <div class="card-title" style="margin-bottom: 12px;">Tujuan Pencairan</div>
+          <div class="field">
+            <label for="wd-method">E-Wallet / Bank</label>
             <select id="wd-method">
               <option value="DANA">DANA</option>
               <option value="GoPay">GoPay</option>
@@ -454,887 +236,120 @@
               <option value="BRI">BRI</option>
             </select>
           </div>
-          <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="grid-2" style="margin-bottom: 10px;">
             <div>
-              <label>Nomor Tujuan</label>
-              <input id="wd-number" type="text" placeholder="0812xxxx" />
+              <label for="wd-number">Nomor Tujuan</label>
+              <input id="wd-number" type="text" inputmode="numeric" placeholder="0812xxxx" class="mb-0" />
             </div>
             <div>
-              <label>Atas Nama</label>
-              <input id="wd-holder" type="text" placeholder="Nama Pemilik" />
+              <label for="wd-holder">Atas Nama</label>
+              <input id="wd-holder" type="text" placeholder="Nama Pemilik" class="mb-0" />
             </div>
           </div>
-          <button type="button" class="btn-secondary" style="width: 100%;" onclick="savePayout()">Simpan Rekening</button>
+          <button type="button" class="btn btn-ghost w-full" onclick="savePayout()">Simpan Rekening</button>
         </div>
 
         <div class="card">
-          <div class="title-md" style="margin-bottom: 10px;">Ajukan Penarikan</div>
-          <label>Nominal (IDR)</label>
-          <input id="wd-amount" type="number" min="20000" step="1000" placeholder="Minimal 20000" style="margin-bottom: 8px;" />
+          <div class="card-title" style="margin-bottom: 10px;">Ajukan Penarikan</div>
+          <label for="wd-amount">Nominal (IDR)</label>
+          <input id="wd-amount" type="number" min="20000" step="1000" placeholder="Minimal 20000" />
           <div class="grid-4" style="margin-bottom: 12px;">
-            <button type="button" class="btn-secondary btn-sm" onclick="setWd(20000)">20k</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="setWd(50000)">50k</button>
-            <button type="button" class="btn-secondary btn-sm" onclick="setWd(100000)">100k</button>
-            <button type="button" class="btn-secondary btn-sm" style="color: #93c5fd;" onclick="setWdMax()">Max</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(20000)">20k</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(50000)">50k</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(100000)">100k</button>
+            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setWdMax()">Max</button>
           </div>
-          <button type="button" class="btn-primary" onclick="submitWithdraw()">Submit Withdrawal</button>
+          <button type="button" class="btn btn-primary w-full" onclick="submitWithdraw()">Submit Withdrawal</button>
         </div>
 
         <div class="card">
-          <div class="row" style="margin-bottom: 10px;">
-            <div class="title-md">Riwayat Penarikan</div>
-            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
+          <div class="row sp" style="margin-bottom: 10px;">
+            <div class="card-title">Riwayat Penarikan</div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
           <div id="wd-history"></div>
         </div>
       </section>
 
       <!-- TAB: LIVE CHAT -->
-      <section id="view-chat" class="hidden">
-        <div class="card row">
+      <section id="view-chat" class="tab-view hidden">
+        <div class="card row sp">
           <div>
-            <div class="title-md">💬 Live Chat Bantuan</div>
-            <div id="chat-sub" class="text-2xs" style="color: #34d399;">Online • Siap membantu kendala kamu</div>
+            <div class="card-title">💬 Live Chat Bantuan</div>
+            <div class="text-2xs text-green">Online • Siap membantu kendala kamu</div>
           </div>
-          <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Sync</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Sync</button>
         </div>
 
         <div id="chat-list" class="chat-box"></div>
 
         <form onsubmit="sendChat(event)" class="row" style="gap: 8px;">
-          <input id="chat-msg" type="text" required placeholder="Ketik pesan bantuan..." />
-          <button type="submit" class="btn-primary" style="width: auto; padding: 11px 18px;">Kirim</button>
+          <input id="chat-msg" type="text" required placeholder="Ketik pesan bantuan..." class="mb-0" />
+          <button type="submit" class="btn btn-primary" style="padding: 11px 18px; flex-shrink: 0;">Kirim</button>
         </form>
       </section>
 
       <!-- TAB: PROFILE -->
-      <section id="view-profile" class="hidden">
+      <section id="view-profile" class="tab-view hidden">
         <div class="card">
-          <div class="title-md" id="prof-title">User</div>
+          <div class="text-2xs muted">ID Akun</div>
+          <div class="mono font-bold text-accent" id="prof-id">-</div>
+          <div class="card-title" id="prof-title" style="margin-top: 6px;">User</div>
           <div class="text-2xs muted" id="prof-subtitle">-</div>
         </div>
 
         <form class="card" onsubmit="saveProfile(event)">
-          <div class="title-md" style="margin-bottom: 12px;">Pengaturan Akun</div>
-          <div style="margin-bottom: 10px;">
-            <label>Nama / Username</label>
+          <div class="card-title" style="margin-bottom: 12px;">Pengaturan Akun</div>
+          <div class="field">
+            <label for="prof-name">Nama / Username</label>
             <input id="prof-name" type="text" required />
           </div>
-          <div style="margin-bottom: 10px;">
-            <label>Email</label>
+          <div class="field">
+            <label for="prof-email">Email</label>
             <input id="prof-email" type="email" />
           </div>
-          <div style="margin-bottom: 10px;">
-            <label>Nomor HP</label>
-            <input id="prof-phone" type="tel" />
+          <div class="field">
+            <label for="prof-phone">Nomor HP</label>
+            <input id="prof-phone" type="tel" inputmode="tel" />
           </div>
-          <div style="margin-bottom: 14px;">
-            <label>Password Baru (Opsional)</label>
+          <div class="field">
+            <label for="prof-pass">Password Baru (Opsional)</label>
             <input id="prof-pass" type="password" minlength="6" placeholder="Kosongkan jika tidak diubah" />
           </div>
-          <button type="submit" class="btn-primary">Simpan Profil</button>
+          <button type="submit" class="btn btn-primary w-full">Simpan Profil</button>
         </form>
 
-        <button type="button" class="btn-secondary" style="width: 100%; color: #f87171;" onclick="doLogout()">Sign Out</button>
+        <button type="button" class="btn btn-ghost w-full text-red" onclick="doLogout()">Sign Out</button>
       </section>
-    </div>
+    </main>
 
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
       <div class="bottom-nav-inner">
-        <button type="button" class="nav-item active" data-tab="home" onclick="goTab('home')"><span>🏠</span><span>Home</span></button>
-        <button type="button" class="nav-item" data-tab="sell" onclick="goTab('sell')"><span>📧</span><span>Sell</span></button>
-        <button type="button" class="nav-item" data-tab="withdraw" onclick="goTab('withdraw')"><span>💳</span><span>Withdraw</span></button>
-        <button type="button" class="nav-item" data-tab="chat" onclick="goTab('chat')"><span>💬</span><span>Live Chat</span></button>
-        <button type="button" class="nav-item" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Profile</span></button>
+        <button type="button" class="nav-item active" data-tab="home" onclick="goTab('home')">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="sell" onclick="goTab('sell')">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>
+          <span>Sell</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="withdraw" onclick="goTab('withdraw')">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+          <span>Withdraw</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="chat" onclick="goTab('chat')">
+          <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <span>Live Chat</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="profile" onclick="goTab('profile')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Profile</span>
+        </button>
       </div>
     </nav>
   </div>
 
-  <script>
-    const RATE = 1500;
-    const MIN_WD = 20000;
-    const DB = "https://sender-d717d-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const BOT_MAIN = "9165631176:AAEyGIXozAWKoVrMrnDv2ZjuK4OCm73nww8";
-    const BOT_CHAT = "9178421751:AAHKeN6qE5XhkEF16RUEMmdMOo4T9aBIiA4";
-    const ADMIN_CHAT_ID = 8884170164;
-    const SESS_KEY = "mailvault_uid_v2";
-
-    let user = null;
-    let storeOpen = true;
-    let m1Open = true;
-    let m2Open = true;
-    let activeMarket = "market1";
-    let syncing = false;
-
-    const idr = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.add("hidden"), 2600);
-    }
-
-    async function fbGet(path) {
-      const r = await fetch(`${DB}/${path}.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!r.ok) throw new Error("DB error");
-      return r.json();
-    }
-
-    async function fbPut(path, val) {
-      const r = await fetch(`${DB}/${path}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(val)
-      });
-      if (!r.ok) throw new Error("DB put error");
-      return r.json();
-    }
-
-    async function fbPatch(path, val) {
-      const r = await fetch(`${DB}/${path}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(val)
-      });
-      if (!r.ok) throw new Error("DB patch error");
-      return r.json();
-    }
-
-    async function tgSend(token, text) {
-      try {
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text, parse_mode: "HTML" })
-        });
-      } catch (e) {}
-    }
-
-    function parseItem(entry) {
-      if (typeof entry === "object" && entry) return { email: String(entry.email || ""), pass: String(entry.pass || "") };
-      const s = String(entry || "");
-      const idx = s.indexOf("/");
-      return idx > -1 ? { email: s.slice(0, idx).trim(), pass: s.slice(idx + 1).trim() } : { email: s.trim(), pass: "" };
-    }
-
-    // ============ BOT 1: ORDER & MARKET ============
-    async function pollMainBot() {
-      try {
-        const st = (await fbGet("botOffset/main")) || 0;
-        const r = await fetch(`https://api.telegram.org/bot${BOT_MAIN}/getUpdates?offset=${Number(st) + 1}&timeout=0`, { cache: "no-store" });
-        const j = await r.json();
-        if (!j.ok || !j.result || !j.result.length) return;
-
-        let maxId = Number(st);
-        for (const u of j.result) {
-          if (u.update_id > maxId) maxId = u.update_id;
-          const m = u.message;
-          if (!m || m.chat.id !== ADMIN_CHAT_ID || !m.text) continue;
-
-          const lines = m.text.trim().split("\n").map(x => x.trim()).filter(Boolean);
-          const parts = (lines[0] || "").split(/\s+/);
-          const cmd = parts[0].toLowerCase().split("@")[0];
-
-          if (cmd === "/start" || cmd === "/help") {
-            await tgSend(BOT_MAIN,
-              `📋 <b>MAILVAULT ORDER PANEL</b>\n` +
-              `• <code>/open</code> | <code>/close</code>\n` +
-              `• <code>/m1 on</code> | <code>/m1 off</code>\n` +
-              `• <code>/m2 on</code> | <code>/m2 off</code>\n` +
-              `• <code>/kirim REQ-xxx</code> (baris bawah: email/pass)\n` +
-              `• <code>/tolak REQ-xxx</code>\n` +
-              `• <code>/check DEP-xxx</code> | <code>/acc DEP-xxx</code> | <code>/reject DEP-xxx</code>\n` +
-              `• <code>/wd_ok WD-xxx</code> | <code>/wd_no WD-xxx</code>`
-            );
-          } else if (cmd === "/open") {
-            await fbPatch("marketConfig", { storeOpen: true });
-            await tgSend(BOT_MAIN, "🟢 Market sekarang <b>OPEN</b>.");
-          } else if (cmd === "/close") {
-            await fbPatch("marketConfig", { storeOpen: false });
-            await tgSend(BOT_MAIN, "🔴 Market sekarang <b>CLOSED</b>.");
-          } else if (cmd === "/m1") {
-            const on = (parts[1] || "").toLowerCase() === "on";
-            await fbPatch("marketConfig", { market1: on });
-            await tgSend(BOT_MAIN, `Market 1: <b>${on ? "ON" : "OFF"}</b>`);
-          } else if (cmd === "/m2") {
-            const on = (parts[1] || "").toLowerCase() === "on";
-            await fbPatch("marketConfig", { market2: on });
-            await tgSend(BOT_MAIN, `Market 2: <b>${on ? "ON" : "OFF"}</b>`);
-          } else if (cmd === "/kirim" && parts[1]) {
-            const reqId = parts[1].toUpperCase();
-            const items = [];
-            const notes = [];
-            lines.slice(1).forEach(l => {
-              if (l.includes("@") && l.includes("/")) {
-                const i = l.indexOf("/");
-                items.push({ email: l.slice(0, i).trim(), pass: l.slice(i + 1).trim() });
-              } else {
-                notes.push(l);
-              }
-            });
-            const passes = [...new Set(items.map(x => x.pass).filter(Boolean))];
-            const rule = notes.length ? notes.join(" • ") : (passes.length === 1 ? `Wajib pakai password: ${passes[0]}` : "Gunakan password sesuai daftar di bawah.");
-            await fbPut(`emailLists/${reqId}`, { items, passwordRule: rule });
-            await tgSend(BOT_MAIN, `✅ <b>${items.length} akun</b> dikirim ke <code>${reqId}</code>.`);
-          } else if (cmd === "/tolak" && parts[1]) {
-            const reqId = parts[1].toUpperCase();
-            await fbPut(`emailLists/${reqId}`, { rejected: true });
-            await tgSend(BOT_MAIN, `❌ Request <code>${reqId}</code> ditolak.`);
-          } else if (cmd === "/check" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await fbPatch("depositStatus", { [depId]: "checked" });
-            await tgSend(BOT_MAIN, `🔍 <code>${depId}</code> -> <b>CHECKED</b>`);
-          } else if (cmd === "/acc" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await fbPatch("depositStatus", { [depId]: "accepted" });
-            await tgSend(BOT_MAIN, `✅ <code>${depId}</code> -> <b>ACCEPTED</b>`);
-          } else if (cmd === "/reject" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await fbPatch("depositStatus", { [depId]: "rejected" });
-            await tgSend(BOT_MAIN, `❌ <code>${depId}</code> -> <b>REJECTED</b>`);
-          } else if (cmd === "/wd_ok" && parts[1]) {
-            const wdId = parts[1].toUpperCase();
-            await fbPatch("withdrawStatus", { [wdId]: "success" });
-            await tgSend(BOT_MAIN, `✅ <code>${wdId}</code> -> <b>SUCCESS</b>`);
-          } else if (cmd === "/wd_no" && parts[1]) {
-            const wdId = parts[1].toUpperCase();
-            await fbPatch("withdrawStatus", { [wdId]: "rejected" });
-            await tgSend(BOT_MAIN, `❌ <code>${wdId}</code> -> <b>REJECTED</b>`);
-          }
-        }
-        await fbPut("botOffset/main", maxId);
-      } catch (e) {}
-    }
-
-    // ============ BOT 2: LIVE CHAT ============
-    async function pollChatBot() {
-      try {
-        const st = (await fbGet("botOffset/chat")) || 0;
-        const r = await fetch(`https://api.telegram.org/bot${BOT_CHAT}/getUpdates?offset=${Number(st) + 1}&timeout=0`, { cache: "no-store" });
-        const j = await r.json();
-        if (!j.ok || !j.result || !j.result.length) return;
-
-        let maxId = Number(st);
-        for (const u of j.result) {
-          if (u.update_id > maxId) maxId = u.update_id;
-          const m = u.message;
-          if (!m || m.chat.id !== ADMIN_CHAT_ID || !m.text) continue;
-
-          const raw = m.text.trim();
-          const parts = raw.split(/\s+/);
-          const cmd = parts[0].toLowerCase().split("@")[0];
-
-          if (cmd === "/start" || cmd === "/help") {
-            await tgSend(BOT_CHAT, `💬 <b>BOT LIVE CHAT</b>\nBalas chat user dengan:\n<code>/balas USR-123456 pesan...</code>\natau langsung <b>Reply</b> notifikasi chat user.`);
-          } else if (cmd === "/balas" && parts[1]) {
-            const uid = parts[1];
-            const txt = raw.replace(/^\/balas\s+\S+\s*/i, "").trim();
-            if (txt) await saveAdminChatReply(uid, txt);
-          } else if (m.reply_to_message && m.reply_to_message.text && !raw.startsWith("/")) {
-            const match = m.reply_to_message.text.match(/USR-\d+/);
-            if (match) await saveAdminChatReply(match[0], raw);
-          }
-        }
-        await fbPut("botOffset/chat", maxId);
-      } catch (e) {}
-    }
-
-    async function saveAdminChatReply(uid, text) {
-      const target = await fbGet(`users/${uid}`);
-      if (!target) return tgSend(BOT_CHAT, `⚠️ User <code>${uid}</code> tidak ditemukan.`);
-      const msgId = "MSG-" + Date.now();
-      await fbPatch(`users/${uid}/chats`, {
-        [msgId]: {
-          sender: "support",
-          text,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-          ts: Date.now()
-        }
-      });
-      await tgSend(BOT_CHAT, `✅ Balasan terkirim ke <b>${esc(target.name)}</b> (<code>${uid}</code>).`);
-    }
-
-    // ============ SYNC DATA ATOMIK ============
-    async function syncAll(manual = false) {
-      if (syncing) return;
-      syncing = true;
-      try {
-        await Promise.all([pollMainBot(), pollChatBot()]);
-
-        const cfg = await fbGet("marketConfig");
-        if (cfg) {
-          storeOpen = cfg.storeOpen !== false;
-          m1Open = cfg.market1 !== false;
-          m2Open = cfg.market2 !== false;
-        }
-
-        const uid = localStorage.getItem(SESS_KEY);
-        if (uid) {
-          const fresh = await fbGet(`users/${uid}`);
-          if (fresh) {
-            user = fresh;
-            user.deposits = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
-            user.withdrawals = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
-
-            // Sync list email Market 1
-            if (user.activeRequest && user.activeRequest.id) {
-              const listData = await fbGet(`emailLists/${user.activeRequest.id}`);
-              if (listData) {
-                if (listData.rejected && !user.activeRequest.rejected) {
-                  user.activeRequest.rejected = true;
-                  await fbPatch(`users/${uid}/activeRequest`, { rejected: true });
-                } else if (Array.isArray(listData.items) && listData.items.length > 0) {
-                  const norm = listData.items.map(parseItem);
-                  if (JSON.stringify(user.activeRequest.items) !== JSON.stringify(norm)) {
-                    user.activeRequest.items = norm;
-                    user.activeRequest.passwordRule = listData.passwordRule || "";
-                    user.activeRequest.rejected = false;
-                    await fbPut(`users/${uid}/activeRequest`, user.activeRequest);
-                  }
-                }
-              }
-            }
-
-            // Sync status deposit & saldo
-            const depSt = await fbGet("depositStatus");
-            if (depSt && user.deposits.length) {
-              let depChanged = false;
-              let newBal = Number(user.balance || 0);
-              user.deposits.forEach(d => {
-                const st = depSt[d.id];
-                if (st && st !== d.status) {
-                  if (st === "accepted" && d.status !== "accepted") {
-                    newBal += Number(d.count || 0) * RATE;
-                  }
-                  d.status = st;
-                  depChanged = true;
-                }
-              });
-              if (depChanged) {
-                user.balance = newBal;
-                await fbPatch(`users/${uid}`, { balance: newBal, deposits: user.deposits });
-              }
-            }
-
-            // Sync status withdraw
-            const wdSt = await fbGet("withdrawStatus");
-            if (wdSt && user.withdrawals.length) {
-              let wdChanged = false;
-              let newBal = Number(user.balance || 0);
-              user.withdrawals.forEach(w => {
-                const st = wdSt[w.id];
-                if (st && st !== w.status) {
-                  if (st === "rejected" && w.status !== "rejected") {
-                    newBal += Number(w.amount || 0);
-                  }
-                  w.status = st;
-                  wdChanged = true;
-                }
-              });
-              if (wdChanged) {
-                user.balance = newBal;
-                await fbPatch(`users/${uid}`, { balance: newBal, withdrawals: user.withdrawals });
-              }
-            }
-          }
-        }
-        render();
-        if (manual) toast("Data diperbarui");
-      } catch (e) {
-        render();
-        if (manual) toast("Koneksi gagal");
-      } finally {
-        syncing = false;
-      }
-    }
-
-    // ============ AUTH ============
-    function setAuthTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
-      document.getElementById("form-register").classList.toggle("hidden", isLogin);
-      document.getElementById("tab-login-btn").className = isLogin ? "btn-primary" : "btn-secondary";
-      document.getElementById("tab-login-btn").style.background = isLogin ? "" : "transparent";
-      document.getElementById("tab-reg-btn").className = !isLogin ? "btn-primary" : "btn-secondary";
-      document.getElementById("tab-reg-btn").style.background = !isLogin ? "" : "transparent";
-    }
-
-    async function doRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const contact = document.getElementById("reg-id").value.trim();
-      const pass = document.getElementById("reg-pass").value;
-      const btn = document.getElementById("btn-register");
-      btn.disabled = true;
-      btn.textContent = "Membuat Akun...";
-
-      try {
-        const isEmail = contact.includes("@");
-        const email = isEmail ? contact.toLowerCase() : "";
-        const phone = !isEmail ? contact.replace(/\s+/g, "") : "";
-        const allUsers = Object.values((await fbGet("users")) || {});
-
-        if (allUsers.some(u => (email && u.email === email) || (phone && u.phone === phone))) {
-          toast("Email atau nomor HP sudah terdaftar");
-          return;
-        }
-
-        const newUser = {
-          id: "USR-" + Date.now(),
-          name,
-          email,
-          phone,
-          password: pass,
-          balance: 0,
-          payout: { method: "DANA", number: "", holder: "" },
-          activeRequest: null,
-          deposits: [],
-          withdrawals: [],
-          chats: {}
-        };
-        await fbPut(`users/${newUser.id}`, newUser);
-        localStorage.setItem(SESS_KEY, newUser.id);
-        user = newUser;
-        toast("Akun berhasil dibuat!");
-        boot();
-      } catch (err) {
-        toast("Gagal mendaftar, cek koneksi internet");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Create Account";
-      }
-    }
-
-    async function doLogin(e) {
-      e.preventDefault();
-      const contact = document.getElementById("login-id").value.trim().toLowerCase();
-      const pass = document.getElementById("login-pass").value;
-      const btn = document.getElementById("btn-login");
-      btn.disabled = true;
-      btn.textContent = "Masuk...";
-
-      try {
-        const allUsers = Object.values((await fbGet("users")) || {});
-        const found = allUsers.find(u => (u.email === contact || u.phone === contact.replace(/\s+/g, "")) && u.password === pass);
-        if (!found) {
-          toast("Akun atau password salah");
-          return;
-        }
-        localStorage.setItem(SESS_KEY, found.id);
-        user = found;
-        toast("Selamat datang, " + found.name);
-        boot();
-      } catch (err) {
-        toast("Gagal masuk, cek koneksi internet");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Sign In";
-      }
-    }
-
-    function doLogout() {
-      localStorage.removeItem(SESS_KEY);
-      user = null;
-      document.getElementById("app-view").classList.add("hidden");
-      document.getElementById("auth-view").classList.remove("hidden");
-    }
-
-    // ============ NAVIGATION & RENDER ============
-    function goTab(tab) {
-      ["home", "sell", "withdraw", "chat", "profile"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll(".nav-item").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      window.scrollTo(0, 0);
-      render();
-      syncAll(false);
-    }
-
-    function render() {
-      if (!user) return;
-      document.getElementById("hdr-user").textContent = user.name;
-
-      // Store status
-      const badge = document.getElementById("badge-store");
-      const pill = document.getElementById("hero-pill");
-      const closed = document.getElementById("closed-banner");
-      if (storeOpen) {
-        badge.textContent = "OPEN";
-        badge.className = "badge b-green";
-        pill.textContent = "Market Open";
-        closed.classList.add("hidden");
-      } else {
-        badge.textContent = "CLOSED";
-        badge.className = "badge b-red";
-        pill.textContent = "Market Closed";
-        closed.classList.remove("hidden");
-      }
-
-      // Stats
-      const deps = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
-      let p = 0, c = 0, a = 0, r = 0;
-      deps.forEach(d => {
-        const cnt = Number(d.count || 0);
-        if (d.status === "pending") p += cnt;
-        else if (d.status === "checked") c += cnt;
-        else if (d.status === "accepted") a += cnt;
-        else if (d.status === "rejected") r += cnt;
-      });
-
-      document.getElementById("val-balance").textContent = idr(user.balance);
-      document.getElementById("wd-balance").textContent = idr(user.balance);
-      document.getElementById("val-accepted").textContent = a;
-      document.getElementById("val-earnings").textContent = idr(a * RATE);
-      document.getElementById("val-batches").textContent = deps.length + " batch";
-      document.getElementById("cnt-pending").textContent = p;
-      document.getElementById("cnt-checked").textContent = c;
-      document.getElementById("cnt-accepted").textContent = a;
-      document.getElementById("cnt-rejected").textContent = r;
-
-      // Markets
-      const mList = [
-        { id: "market1", title: "Market 1 — Email Ditentukan", sub: "Request kuota, alamat & password disiapkan", on: storeOpen && m1Open },
-        { id: "market2", title: "Market 2 — Email Bebas", sub: "Buat Gmail bebas & langsung setor", on: storeOpen && m2Open }
-      ];
-
-      document.getElementById("home-markets").innerHTML = mList.map(m => `
-        <div class="sub-box row" style="margin-bottom: 8px;">
-          <div>
-            <div class="text-xs" style="font-weight:700;">${m.title}</div>
-            <div class="text-2xs muted">${m.sub}</div>
-          </div>
-          <span class="badge ${m.on ? "b-green" : "b-red"}">${m.on ? "ON" : "OFF"}</span>
-        </div>
-      `).join("");
-
-      if (activeMarket === "market1" && !m1Open && m2Open) activeMarket = "market2";
-      if (activeMarket === "market2" && !m2Open && m1Open) activeMarket = "market1";
-
-      document.getElementById("sell-markets").innerHTML = mList.map(m => `
-        <button type="button" class="market-btn ${activeMarket === m.id && m.on ? "selected" : ""}" ${!m.on ? "disabled" : ""} onclick="pickMarket('${m.id}')">
-          <div>
-            <div class="text-xs" style="font-weight:700;">${m.title}</div>
-            <div class="text-2xs muted">${m.sub}</div>
-          </div>
-          <span class="badge ${m.on ? "b-green" : "b-red"}">${m.on ? "ON" : "OFF"}</span>
-        </button>
-      `).join("");
-
-      const isM1 = activeMarket === "market1";
-      document.getElementById("m1-section").classList.toggle("hidden", !isM1);
-      document.getElementById("m2-section").classList.toggle("hidden", isM1);
-      document.getElementById("dep-title").textContent = isM1 ? "3. Setor Akun Gmail (Market 1)" : "Setor Akun Gmail Bebas (Market 2)";
-
-      // Assigned List
-      const req = user.activeRequest;
-      const items = req && Array.isArray(req.items) ? req.items : [];
-      const reqLbl = document.getElementById("req-status-lbl");
-      const reqAct = document.getElementById("req-actions");
-      const ruleBox = document.getElementById("pass-rule-box");
-      const ruleVal = document.getElementById("pass-rule-val");
-      const assBox = document.getElementById("assigned-box");
-
-      if (!req) {
-        reqLbl.textContent = "Belum ada request";
-        reqAct.classList.add("hidden");
-        ruleBox.classList.add("hidden");
-        assBox.innerHTML = `<span class="text-xs muted">Ajukan jumlah di atas untuk mendapatkan list Gmail.</span>`;
-      } else if (req.rejected) {
-        reqLbl.textContent = `${req.id} • Ditolak`;
-        reqAct.classList.add("hidden");
-        ruleBox.classList.add("hidden");
-        assBox.innerHTML = `<span class="text-xs" style="color:#f87171;font-weight:700;">Request ditolak admin. Silakan request ulang.</span>`;
-      } else if (!items.length) {
-        reqLbl.textContent = `${req.id} • ${req.qty} akun`;
-        reqAct.classList.add("hidden");
-        ruleBox.classList.add("hidden");
-        assBox.innerHTML = `<span class="badge b-amber" style="margin-bottom:6px;">MENUNGGU LIST ADMIN</span><div class="text-xs">Request <strong>${req.qty} akun</strong> sedang diproses.</div>`;
-      } else {
-        reqLbl.textContent = `${req.id} • ${items.length} akun siap`;
-        reqAct.classList.remove("hidden");
-        ruleBox.classList.remove("hidden");
-        ruleVal.textContent = req.passwordRule || "Gunakan password sesuai daftar di bawah.";
-        assBox.innerHTML = items.map((it, idx) => `
-          <div style="padding: 8px 0; border-bottom: 1px solid var(--border);">
-            <div class="row" style="margin-bottom: 4px;">
-              <span class="mono text-xs" style="color:#93c5fd; word-break:break-all;">${idx + 1}. ${esc(it.email)}</span>
-              <button type="button" class="btn-secondary btn-sm" onclick="copyOne('${esc(it.email)}')">Copy Email</button>
-            </div>
-            ${it.pass ? `
-            <div class="row">
-              <span class="mono text-xs" style="color:#34d399; font-weight:700;">Pass: ${esc(it.pass)}</span>
-              <button type="button" class="btn-secondary btn-sm" onclick="copyOne('${esc(it.pass)}')">Copy Pass</button>
-            </div>` : ""}
-          </div>
-        `).join("");
-      }
-
-      // Deposit history
-      const depEl = document.getElementById("dep-history");
-      depEl.innerHTML = !deps.length
-        ? `<div class="text-xs muted" style="text-align:center; padding:12px;">Belum ada riwayat setoran.</div>`
-        : deps.slice().reverse().map(d => {
-            const b = d.status === "accepted" ? "b-green" : d.status === "rejected" ? "b-red" : d.status === "checked" ? "b-blue" : "b-amber";
-            return `
-              <div class="sub-box row" style="margin-bottom:8px;">
-                <div>
-                  <div class="text-xs" style="font-weight:700;">${esc(d.marketName)} <span class="mono text-2xs muted">${esc(d.id)}</span></div>
-                  <div class="text-2xs muted">${d.count} akun • ${idr(d.count * RATE)}</div>
-                </div>
-                <span class="badge ${b}">${esc(d.status)}</span>
-              </div>
-            `;
-          }).join("");
-
-      // Withdraw
-      if (user.payout) {
-        document.getElementById("wd-method").value = user.payout.method || "DANA";
-        document.getElementById("wd-number").value = user.payout.number || "";
-        document.getElementById("wd-holder").value = user.payout.holder || "";
-      }
-      const wds = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
-      document.getElementById("wd-history").innerHTML = !wds.length
-        ? `<div class="text-xs muted" style="text-align:center; padding:12px;">Belum ada riwayat penarikan.</div>`
-        : wds.slice().reverse().map(w => {
-            const b = w.status === "success" ? "b-green" : w.status === "rejected" ? "b-red" : "b-amber";
-            return `
-              <div class="sub-box row" style="margin-bottom:8px;">
-                <div>
-                  <div class="text-xs" style="font-weight:700;">${idr(w.amount)} • ${esc(w.method)}</div>
-                  <div class="text-2xs muted">${esc(w.number)} (${esc(w.holder)})</div>
-                </div>
-                <span class="badge ${b}">${esc(w.status)}</span>
-              </div>
-            `;
-          }).join("");
-
-      // Chat
-      const chatObj = user.chats || {};
-      const chats = Object.values(chatObj).sort((x, y) => (x.ts || 0) - (y.ts || 0));
-      const chatEl = document.getElementById("chat-list");
-      chatEl.innerHTML = !chats.length
-        ? `<div class="text-xs muted" style="margin:auto; text-align:center;">Tulis pesan jika ada kendala request, setoran, atau penarikan.</div>`
-        : chats.map(c => `
-            <div style="display:flex; flex-direction:column; align-items:${c.sender === "user" ? "flex-end" : "flex-start"};">
-              <div class="msg ${c.sender === "user" ? "msg-user" : "msg-support"}">${esc(c.text)}</div>
-              <div class="msg-meta">${c.sender === "user" ? "Kamu" : "Support"} • ${esc(c.time || "")}</div>
-            </div>
-          `).join("");
-      chatEl.scrollTop = chatEl.scrollHeight;
-
-      // Profile
-      document.getElementById("prof-title").textContent = user.name;
-      document.getElementById("prof-subtitle").textContent = [user.email, user.phone].filter(Boolean).join(" • ") || user.id;
-      document.getElementById("prof-name").value = user.name || "";
-      document.getElementById("prof-email").value = user.email || "";
-      document.getElementById("prof-phone").value = user.phone || "";
-    }
-
-    // ============ ACTIONS ============
-    function pickMarket(id) { activeMarket = id; render(); }
-    function changeQty(d) {
-      const el = document.getElementById("req-qty");
-      el.value = Math.min(100, Math.max(1, (parseInt(el.value || "1", 10) + d)));
-      updateEst();
-    }
-    function setQty(v) { document.getElementById("req-qty").value = v; updateEst(); }
-    function updateEst() {
-      const q = Math.max(1, parseInt(document.getElementById("req-qty").value || "1", 10));
-      document.getElementById("est-text").textContent = idr(q * RATE);
-    }
-
-    async function requestQuota() {
-      if (!storeOpen || !m1Open) return toast("Market 1 sedang tutup");
-      const qty = parseInt(document.getElementById("req-qty").value || "0", 10);
-      if (qty < 1) return toast("Masukkan jumlah valid");
-
-      const reqId = "REQ-" + Date.now().toString().slice(-6);
-      user.activeRequest = { id: reqId, qty, items: [], passwordRule: "", rejected: false };
-      await fbPut(`users/${user.id}/activeRequest`, user.activeRequest);
-      render();
-
-      await tgSend(BOT_MAIN,
-        `📥 <b>REQUEST KUOTA MARKET 1</b>\n` +
-        `ID: <code>${reqId}</code>\n` +
-        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
-        `Jumlah: <b>${qty} akun</b> (${idr(qty * RATE)})\n\n` +
-        `Balas dengan:\n<code>/kirim ${reqId}\nemail1@gmail.com/password</code>`
-      );
-      toast("Request kuota terkirim!");
-    }
-
-    function copyOne(t) { navigator.clipboard.writeText(t); toast("Tersalin: " + t); }
-    function copyAll() {
-      const items = (user.activeRequest && user.activeRequest.items) || [];
-      if (!items.length) return;
-      navigator.clipboard.writeText(items.map(i => i.pass ? `${i.email}/${i.pass}` : i.email).join("\n"));
-      toast("Semua akun tersalin!");
-    }
-    function fillDeposit() {
-      const items = (user.activeRequest && user.activeRequest.items) || [];
-      if (!items.length) return;
-      const box = document.getElementById("dep-input");
-      box.value = items.map(i => i.pass ? `${i.email}/${i.pass}` : i.email).join("\n");
-      countDepLines();
-      box.scrollIntoView({ behavior: "smooth" });
-      toast("Diisi ke form setoran!");
-    }
-
-    function countDepLines() {
-      const n = document.getElementById("dep-input").value.split("\n").map(x => x.trim()).filter(Boolean).length;
-      document.getElementById("dep-count").textContent = n + " akun";
-    }
-
-    async function submitDeposit() {
-      if (!storeOpen) return toast("Market sedang tutup");
-      if (activeMarket === "market1" && !m1Open) return toast("Market 1 sedang OFF");
-      if (activeMarket === "market2" && !m2Open) return toast("Market 2 sedang OFF");
-
-      const lines = document.getElementById("dep-input").value.split("\n").map(x => x.trim()).filter(Boolean);
-      if (!lines.length) return toast("Masukkan minimal 1 akun Gmail");
-
-      const depId = "DEP-" + Date.now().toString().slice(-6);
-      const mName = activeMarket === "market1" ? "Market 1" : "Market 2";
-      const deps = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
-      deps.push({ id: depId, marketName: mName, count: lines.length, accounts: lines, status: "pending" });
-      user.deposits = deps;
-
-      await fbPatch(`users/${user.id}`, { deposits: deps });
-      await fbPatch("depositStatus", { [depId]: "pending" });
-
-      document.getElementById("dep-input").value = "";
-      countDepLines();
-      render();
-
-      await tgSend(BOT_MAIN,
-        `📦 <b>SETORAN GMAIL (${mName})</b>\n` +
-        `ID: <code>${depId}</code>\n` +
-        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
-        `Jumlah: <b>${lines.length} akun</b> (${idr(lines.length * RATE)})\n\n` +
-        `<pre>${esc(lines.join("\n"))}</pre>\n\n` +
-        `• <code>/check ${depId}</code>\n• <code>/acc ${depId}</code>\n• <code>/reject ${depId}</code>`
-      );
-      toast(`${lines.length} akun berhasil disetor!`);
-    }
-
-    async function savePayout() {
-      const method = document.getElementById("wd-method").value;
-      const number = document.getElementById("wd-number").value.trim();
-      const holder = document.getElementById("wd-holder").value.trim();
-      if (!number || !holder) return toast("Lengkapi nomor & nama rekening");
-      user.payout = { method, number, holder };
-      await fbPut(`users/${user.id}/payout`, user.payout);
-      toast("Rekening disimpan!");
-    }
-
-    function setWd(v) { document.getElementById("wd-amount").value = v; }
-    function setWdMax() { document.getElementById("wd-amount").value = user.balance || 0; }
-
-    async function submitWithdraw() {
-      const method = document.getElementById("wd-method").value;
-      const number = document.getElementById("wd-number").value.trim();
-      const holder = document.getElementById("wd-holder").value.trim();
-      const amount = parseInt(document.getElementById("wd-amount").value || "0", 10);
-
-      if (!number || !holder) return toast("Simpan tujuan pencairan dulu");
-      if (amount < MIN_WD) return toast("Minimal penarikan Rp 20,000");
-      if (amount > Number(user.balance || 0)) return toast("Saldo tidak cukup");
-
-      const wdId = "WD-" + Date.now().toString().slice(-6);
-      const wds = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
-      wds.push({ id: wdId, method, number, holder, amount, status: "pending" });
-      user.withdrawals = wds;
-      user.balance = Number(user.balance || 0) - amount;
-      user.payout = { method, number, holder };
-
-      await fbPatch(`users/${user.id}`, { balance: user.balance, payout: user.payout, withdrawals: wds });
-      await fbPatch("withdrawStatus", { [wdId]: "pending" });
-
-      document.getElementById("wd-amount").value = "";
-      render();
-
-      await tgSend(BOT_MAIN,
-        `💸 <b>PENARIKAN DANA</b>\n` +
-        `ID: <code>${wdId}</code>\n` +
-        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
-        `Tujuan: <b>${esc(method)}</b> - <code>${esc(number)}</code> (${esc(holder)})\n` +
-        `Nominal: <b>${idr(amount)}</b>\n\n` +
-        `• <code>/wd_ok ${wdId}</code>\n• <code>/wd_no ${wdId}</code>`
-      );
-      toast("Penarikan diajukan!");
-    }
-
-    async function sendChat(e) {
-      e.preventDefault();
-      const inp = document.getElementById("chat-msg");
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-
-      const msgId = "MSG-" + Date.now();
-      const msgObj = {
-        sender: "user",
-        text,
-        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-        ts: Date.now()
-      };
-      user.chats = user.chats || {};
-      user.chats[msgId] = msgObj;
-      render();
-
-      await fbPatch(`users/${user.id}/chats`, { [msgId]: msgObj });
-      await tgSend(BOT_CHAT,
-        `💬 <b>LIVE CHAT BANTUAN</b>\n` +
-        `User: <b>${esc(user.name)}</b>\n` +
-        `User ID: <code>${user.id}</code>\n\n` +
-        `Pesan:\n${esc(text)}\n\n` +
-        `Balas:\n<code>/balas ${user.id} Halo, siap dibantu.</code>`
-      );
-    }
-
-    async function saveProfile(e) {
-      e.preventDefault();
-      const name = document.getElementById("prof-name").value.trim();
-      const email = document.getElementById("prof-email").value.trim().toLowerCase();
-      const phone = document.getElementById("prof-phone").value.trim().replace(/\s+/g, "");
-      const pass = document.getElementById("prof-pass").value;
-
-      if (!email && !phone) return toast("Isi minimal email atau nomor HP");
-      const upd = { name, email, phone };
-      if (pass) upd.password = pass;
-
-      Object.assign(user, upd);
-      await fbPatch(`users/${user.id}`, upd);
-      document.getElementById("prof-pass").value = "";
-      render();
-      toast("Profil disimpan!");
-    }
-
-    async function boot() {
-      const uid = localStorage.getItem(SESS_KEY);
-      if (!uid) {
-        document.getElementById("auth-view").classList.remove("hidden");
-        document.getElementById("app-view").classList.add("hidden");
-        return;
-      }
-      document.getElementById("auth-view").classList.add("hidden");
-      document.getElementById("app-view").classList.remove("hidden");
-      goTab("home");
-      await syncAll(false);
-
-      clearInterval(window._loop);
-      window._loop = setInterval(() => {
-        if (user && !document.hidden) syncAll(false);
-      }, 3000);
-    }
-
-    window.addEventListener("DOMContentLoaded", boot);
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
