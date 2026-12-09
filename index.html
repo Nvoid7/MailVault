@@ -2,352 +2,439 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MailVault — Gmail Deposit &amp; Instant Payout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060B14" />
+  <title>MailVault — Digital Task & Commission Platform</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="toast" class="toast hidden"></div>
+  <div id="app-shell">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- ================= AUTH VIEW ================= -->
-  <div id="auth-view" class="auth-shell">
-    <div class="auth-card">
-      <div class="row sp" style="margin-bottom: 18px;">
-        <div>
+    <!-- AUTHENTICATION VIEW -->
+    <section id="auth-view" class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-logo large">Mail<span>Vault</span></div>
+          <p class="auth-subtitle">Platform manajemen tugas digital, dompet komisi otomatis & pencairan instan.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-btn-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+          <button type="button" id="tab-btn-register" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-identity">Nomor HP atau Email</label>
+            <input type="text" id="login-identity" placeholder="Contoh: 08123456789 atau user@email.com" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Masukkan password Anda" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Masuk ke Akun</button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-name">Nama Lengkap / Username</label>
+            <input type="text" id="reg-name" placeholder="Nama tampilan Anda" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-identity">Nomor HP atau Email</label>
+            <input type="text" id="reg-identity" placeholder="Contoh: 08123456789 atau user@email.com" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (Minimal 6 Karakter)</label>
+            <input type="password" id="reg-password" minlength="6" placeholder="Minimal 6 karakter" required autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Buat Akun Baru</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MAIN APP VIEW -->
+    <div id="main-app" class="hidden">
+      <!-- Sticky Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
           <div class="brand-logo">Mail<span>Vault</span></div>
-          <div class="text-xs text-accent">Gmail Deposit &amp; Instant Payout</div>
+          <span id="topbar-store-badge" class="status-pill status-open">OPEN</span>
         </div>
-        <span class="badge b-blue">Rp 1.500 / akun</span>
-      </div>
+        <div class="topbar-right">
+          <span id="topbar-username" class="topbar-user">User</span>
+          <button type="button" class="btn-logout-mini" onclick="logoutUser()">Keluar</button>
+        </div>
+      </header>
 
-      <div class="seg-tabs">
-        <button type="button" id="tab-login-btn" class="seg-btn active" onclick="setAuthTab('login')">Sign In</button>
-        <button type="button" id="tab-reg-btn" class="seg-btn" onclick="setAuthTab('register')">Create Account</button>
-      </div>
-
-      <form id="form-login" onsubmit="doLogin(event)">
-        <div class="field">
-          <label for="login-id">Nomor HP atau Email</label>
-          <input id="login-id" type="text" required autocomplete="username" placeholder="08123456789 atau email@gmail.com" />
-        </div>
-        <div class="field">
-          <label for="login-pass">Password</label>
-          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan password" />
-        </div>
-        <button id="btn-login" type="submit" class="btn btn-primary w-full">Sign In</button>
-      </form>
-
-      <form id="form-register" class="hidden" onsubmit="doRegister(event)">
-        <div class="field">
-          <label for="reg-name">Nama Lengkap / Username</label>
-          <input id="reg-name" type="text" required placeholder="Contoh: Billy" />
-        </div>
-        <div class="field">
-          <label for="reg-id">Nomor HP atau Email</label>
-          <input id="reg-id" type="text" required placeholder="08123456789 atau email@gmail.com" />
-        </div>
-        <div class="field">
-          <label for="reg-pass">Password (Min. 6 karakter)</label>
-          <input id="reg-pass" type="password" minlength="6" required placeholder="Minimal 6 karakter" />
-        </div>
-        <button id="btn-register" type="submit" class="btn btn-primary w-full">Create Account</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================= APP VIEW ================= -->
-  <div id="app-view" class="app-shell hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand-sm">Mail<span>Vault</span></div>
-        <div class="row" style="gap: 8px;">
-          <span id="badge-store" class="badge b-green">OPEN</span>
-          <span id="hdr-user" class="text-xs font-bold">User</span>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="doLogout()">Keluar</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="main-content">
-      <!-- CLOSED BANNER -->
-      <div id="closed-banner" class="banner-danger hidden">
-        <div class="font-bold" style="margin-bottom: 3px;">🔒 Layanan Sedang Tutup (Offline)</div>
-        <div class="text-xs">Request kuota &amp; setoran baru ditutup sementara. Kamu tetap bisa cek riwayat atau kirim pesan lewat Live Chat.</div>
-      </div>
-
-      <!-- TAB: HOME -->
-      <section id="view-home" class="tab-view">
-        <div class="hero-card">
-          <div class="row sp" style="margin-bottom: 6px;">
-            <span class="text-2xs font-bold uppercase" style="opacity: 0.9;">Available Balance</span>
-            <span id="hero-pill" class="badge hero-badge">Market Open</span>
+      <!-- Main Scrollable Content -->
+      <main id="main-content">
+        <!-- TAB 1: HOME -->
+        <section id="view-home" class="tab-view">
+          <div id="home-offline-banner" class="alert-banner alert-danger hidden">
+            <strong>Layanan Sedang Tutup (CLOSED)</strong>
+            <p>Operasional input & request tugas sementara dihentikan oleh admin. Anda tetap dapat mengecek riwayat atau menghubungi live chat.</p>
           </div>
-          <div id="val-balance" class="hero-amount">Rp 0</div>
-          <div class="text-xs" style="opacity: 0.92; margin-bottom: 16px;">Rate: <strong>Rp 1.500</strong> / akun Gmail diterima</div>
-          <div class="grid-2">
-            <button type="button" class="btn hero-btn-glass" onclick="goTab('sell')">Sell Gmail +</button>
-            <button type="button" class="btn hero-btn-white" onclick="goTab('withdraw')">Withdraw ↗</button>
-          </div>
-        </div>
 
-        <div class="grid-2" style="margin-bottom: 12px;">
-          <div class="card mb-0">
-            <div class="text-2xs muted">Approved Gmail</div>
-            <div id="val-accepted" class="stat-num">0</div>
-            <div class="text-2xs muted">akun terverifikasi</div>
-          </div>
-          <div class="card mb-0">
-            <div class="text-2xs muted">Total Earnings</div>
-            <div id="val-earnings" class="stat-num">Rp 0</div>
-            <div class="text-2xs muted">total pendapatan</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 10px;">
-            <div class="card-title">Status Market</div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
-          </div>
-          <div id="home-markets"></div>
-        </div>
-
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 10px;">
-            <div class="card-title">Ringkasan Setoran</div>
-            <span id="val-batches" class="text-2xs muted">0 batch</span>
-          </div>
-          <div class="grid-2">
-            <div class="sub-box">
-              <div id="cnt-pending" class="stat-md text-amber">0</div>
-              <div class="text-2xs muted">Pending</div>
+          <!-- Hero Balance Card -->
+          <div class="hero-card">
+            <div class="hero-top">
+              <span class="hero-label">Available Balance</span>
+              <span id="home-market-badge" class="badge badge-success">Market Open</span>
             </div>
-            <div class="sub-box">
-              <div id="cnt-checked" class="stat-md text-accent">0</div>
-              <div class="text-2xs muted">Checked</div>
+            <div id="home-balance" class="hero-balance">Rp 0</div>
+            <div class="hero-meta">
+              <span>Rate Komisi: <strong>Rp 1.500 / item</strong></span>
             </div>
-            <div class="sub-box">
-              <div id="cnt-accepted" class="stat-md text-green">0</div>
-              <div class="text-2xs muted">Accepted</div>
-            </div>
-            <div class="sub-box">
-              <div id="cnt-rejected" class="stat-md text-red">0</div>
-              <div class="text-2xs muted">Rejected</div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="switchTab('sell')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Mulai Setor (Sell)
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('withdraw')">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Tarik Dana
+              </button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- TAB: SELL -->
-      <section id="view-sell" class="tab-view hidden">
-        <div class="banner-warn">
-          <div class="font-bold text-xs" style="margin-bottom: 3px;">⚠️ Aturan Wajib Tahun Lahir</div>
-          <div class="text-2xs">Semua Gmail wajib memakai <strong>tahun lahir 2008 atau lebih tua (≤ 2008)</strong>. Tahun lahir ≥ 2009 otomatis ditolak dan tidak dibayar.</div>
-        </div>
-
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 10px;">
-            <div class="card-title">Pilih Market</div>
-            <span class="text-2xs text-accent font-bold">Rp 1.500 / akun</span>
+          <!-- Main Stats -->
+          <div class="stats-grid-2">
+            <div class="stat-card">
+              <span class="stat-label">Approved Items</span>
+              <strong id="home-approved-items" class="stat-value text-blue">0</strong>
+              <span class="stat-sub">Total tugas valid</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Earnings</span>
+              <strong id="home-total-earnings" class="stat-value text-green">Rp 0</strong>
+              <span class="stat-sub">Akumulasi komisi</span>
+            </div>
           </div>
-          <div id="sell-markets"></div>
-        </div>
 
-        <!-- MARKET 1 WORKFLOW -->
-        <div id="m1-section">
+          <!-- Real-time Market Status -->
           <div class="card">
-            <div class="card-title" style="margin-bottom: 4px;">1. Request Daftar Email (Market 1)</div>
-            <div class="text-2xs muted" style="margin-bottom: 12px;">Alamat email &amp; password disiapkan oleh admin.</div>
-            <label for="req-qty">Jumlah Email</label>
-            <div class="row" style="margin-bottom: 8px;">
-              <button type="button" class="btn btn-ghost qty-step" onclick="changeQty(-1)">-</button>
-              <input id="req-qty" type="number" min="1" max="100" value="5" class="text-center font-bold mb-0" oninput="updateEst()" />
-              <button type="button" class="btn btn-ghost qty-step" onclick="changeQty(1)">+</button>
+            <div class="card-header">
+              <h2 class="card-title">Status Market Real-Time</h2>
             </div>
-            <div class="row sp" style="margin-bottom: 12px;">
-              <div class="row" style="gap: 6px;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(5)">5</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(10)">10</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="setQty(20)">20</button>
+            <div class="market-status-list">
+              <div class="market-status-item">
+                <div class="market-info">
+                  <strong>Market 1 — Data Terjadwal</strong>
+                  <span>Request kuota, ID & kode akses disiapkan admin</span>
+                </div>
+                <span id="status-m1-pill" class="pill pill-on">ON</span>
               </div>
-              <span class="text-2xs muted">Estimasi: <strong id="est-text" class="text-accent">Rp 7.500</strong></span>
+              <div class="market-status-item">
+                <div class="market-info">
+                  <strong>Market 2 — Data Mandiri</strong>
+                  <span>Siapkan data sendiri & langsung setor</span>
+                </div>
+                <span id="status-m2-pill" class="pill pill-on">ON</span>
+              </div>
             </div>
-            <button type="button" id="btn-req-quota" class="btn btn-primary w-full" onclick="requestQuota()">Request Daftar Email</button>
           </div>
 
+          <!-- Ringkasan Setoran -->
           <div class="card">
-            <div class="row sp" style="margin-bottom: 10px;">
-              <div class="card-title">2. Daftar Email &amp; Password dari Admin</div>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Cek Daftar</button>
+            <div class="card-header">
+              <h2 class="card-title">Ringkasan Item Setoran</h2>
             </div>
-            <div id="lists-container">
-              <div class="empty">Belum ada daftar email aktif. Ajukan jumlah di atas untuk mendapatkan list Gmail.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- MARKET 2 INFO -->
-        <div id="m2-section" class="banner-info hidden">
-          <div class="font-bold text-xs" style="margin-bottom: 3px;">✨ Market 2 — Email Bebas</div>
-          <div class="text-2xs">Buat alamat Gmail &amp; password bebas (tahun lahir ≤ 2008, tanpa nomor HP terkunci), lalu langsung setor di bawah.</div>
-        </div>
-
-        <!-- FORM SETOR -->
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 6px;">
-            <div id="dep-title" class="card-title">3. Setor Akun Gmail</div>
-            <span id="dep-count" class="text-2xs text-accent font-bold">0 akun</span>
-          </div>
-          <div class="text-2xs muted" style="margin-bottom: 10px;">Format 1 akun per baris: <span class="mono text-accent">email@gmail.com/password</span></div>
-          <textarea id="dep-input" rows="5" class="mono" placeholder="contoh1@gmail.com/Pass1234&#10;contoh2@gmail.com/Pass1234" oninput="countDepLines()"></textarea>
-          <button type="button" id="btn-submit-dep" class="btn btn-primary w-full" onclick="submitDeposit()">Submit Deposit</button>
-        </div>
-
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 10px;">
-            <div class="card-title">Riwayat Setoran</div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
-          </div>
-          <div id="dep-history"></div>
-        </div>
-      </section>
-
-      <!-- TAB: WITHDRAW -->
-      <section id="view-withdraw" class="tab-view hidden">
-        <div class="card row sp">
-          <div>
-            <div class="text-2xs muted">Saldo Dapat Ditarik</div>
-            <div id="wd-balance" class="stat-num" style="margin-top: 2px;">Rp 0</div>
-          </div>
-          <span class="badge b-blue">Min Rp 20.000</span>
-        </div>
-
-        <div class="card">
-          <div class="card-title" style="margin-bottom: 12px;">Tujuan Pencairan</div>
-          <div class="field">
-            <label for="wd-method">E-Wallet / Bank</label>
-            <select id="wd-method">
-              <option value="DANA">DANA</option>
-              <option value="GoPay">GoPay</option>
-              <option value="OVO">OVO</option>
-              <option value="ShopeePay">ShopeePay</option>
-              <option value="Bank Jago">Bank Jago</option>
-              <option value="SeaBank">SeaBank</option>
-              <option value="BCA">BCA</option>
-              <option value="BRI">BRI</option>
-            </select>
-          </div>
-          <div class="grid-2" style="margin-bottom: 10px;">
-            <div>
-              <label for="wd-number">Nomor Tujuan</label>
-              <input id="wd-number" type="text" inputmode="numeric" placeholder="0812xxxx" class="mb-0" />
-            </div>
-            <div>
-              <label for="wd-holder">Atas Nama</label>
-              <input id="wd-holder" type="text" placeholder="Nama Pemilik" class="mb-0" />
+            <div class="summary-grid-4">
+              <div class="summary-box box-pending">
+                <span id="sum-pending" class="sum-num">0</span>
+                <span class="sum-lbl">Pending</span>
+              </div>
+              <div class="summary-box box-checked">
+                <span id="sum-checked" class="sum-num">0</span>
+                <span class="sum-lbl">Checked</span>
+              </div>
+              <div class="summary-box box-accepted">
+                <span id="sum-accepted" class="sum-num">0</span>
+                <span class="sum-lbl">Accepted</span>
+              </div>
+              <div class="summary-box box-rejected">
+                <span id="sum-rejected" class="sum-num">0</span>
+                <span class="sum-lbl">Rejected</span>
+              </div>
             </div>
           </div>
-          <button type="button" class="btn btn-ghost w-full" onclick="savePayout()">Simpan Rekening</button>
-        </div>
+        </section>
 
-        <div class="card">
-          <div class="card-title" style="margin-bottom: 10px;">Ajukan Penarikan</div>
-          <label for="wd-amount">Nominal (IDR)</label>
-          <input id="wd-amount" type="number" min="20000" step="1000" placeholder="Minimal 20000" />
-          <div class="grid-4" style="margin-bottom: 12px;">
-            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(20000)">20k</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(50000)">50k</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="setWd(100000)">100k</button>
-            <button type="button" class="btn btn-ghost btn-sm text-accent" onclick="setWdMax()">Max</button>
+        <!-- TAB 2: SELL -->
+        <section id="view-sell" class="tab-view hidden">
+          <!-- Banner Ketentuan Wajib -->
+          <div class="alert-banner alert-warning">
+            <strong>⚠️ Ketentuan Wajib Kualitas Data</strong>
+            <ul>
+              <li>Syarat usia akun minimal kelahiran tahun <strong>2008 atau lebih tua (&le; 2008)</strong>.</li>
+              <li>Tahun lahir <strong>&ge; 2009 otomatis ditolak</strong> tanpa kompensasi.</li>
+              <li>Format setor wajib 1 data per baris: <code>ID/KodeAkses</code></li>
+            </ul>
           </div>
-          <button type="button" class="btn btn-primary w-full" onclick="submitWithdraw()">Submit Withdrawal</button>
-        </div>
 
-        <div class="card">
-          <div class="row sp" style="margin-bottom: 10px;">
-            <div class="card-title">Riwayat Penarikan</div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Refresh</button>
+          <!-- Pemilih Channel -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pilih Channel Tugas</h2>
+            </div>
+            <div class="channel-selector">
+              <button type="button" id="btn-channel-m1" class="channel-btn active" onclick="selectMarketChannel('market1')">
+                <div class="ch-top">
+                  <strong>Market 1</strong>
+                  <span id="ch-m1-badge" class="pill pill-on">ON</span>
+                </div>
+                <span class="ch-desc">Data Terjadwal (Request Admin)</span>
+              </button>
+              <button type="button" id="btn-channel-m2" class="channel-btn" onclick="selectMarketChannel('market2')">
+                <div class="ch-top">
+                  <strong>Market 2</strong>
+                  <span id="ch-m2-badge" class="pill pill-on">ON</span>
+                </div>
+                <span class="ch-desc">Data Mandiri (Langsung Setor)</span>
+              </button>
+            </div>
           </div>
-          <div id="wd-history"></div>
-        </div>
-      </section>
 
-      <!-- TAB: LIVE CHAT -->
-      <section id="view-chat" class="tab-view hidden">
-        <div class="card row sp">
-          <div>
-            <div class="card-title">💬 Live Chat Bantuan</div>
-            <div class="text-2xs text-green">Online • Siap membantu kendala kamu</div>
+          <!-- ALUR MARKET 1: Request Kuota & Daftar Tugas -->
+          <div id="m1-workflow">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">1. Request Kuota Tugas (Market 1)</h2>
+              </div>
+              <form id="form-request-quota" onsubmit="handleRequestQuota(event)">
+                <div class="form-group">
+                  <label for="req-qty">Jumlah Item (1 - 100)</label>
+                  <div class="qty-stepper">
+                    <button type="button" class="step-btn" onclick="adjustReqQty(-1)">−</button>
+                    <input type="number" id="req-qty" min="1" max="100" value="5" oninput="updateReqEstimate()" required />
+                    <button type="button" class="step-btn" onclick="adjustReqQty(1)">+</button>
+                  </div>
+                  <div class="preset-row">
+                    <button type="button" class="preset-chip" onclick="setReqQty(5)">5 Item</button>
+                    <button type="button" class="preset-chip" onclick="setReqQty(10)">10 Item</button>
+                    <button type="button" class="preset-chip" onclick="setReqQty(20)">20 Item</button>
+                  </div>
+                </div>
+                <div class="estimate-box">
+                  <span>Estimasi Komisi:</span>
+                  <strong id="req-estimate-rp">Rp 7.500</strong>
+                </div>
+                <button type="submit" id="btn-submit-req" class="btn btn-primary btn-block">Kirim Request Kuota</button>
+              </form>
+            </div>
+
+            <!-- Daftar Tugas & Instruksi dari Admin -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">2. Daftar Tugas &amp; Instruksi Admin</h2>
+              </div>
+              <div id="lists-container" class="lists-container">
+                <p class="empty-text">Belum ada request kuota aktif.</p>
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="syncAll(true)">Sync</button>
-        </div>
 
-        <div id="chat-list" class="chat-box"></div>
-
-        <form onsubmit="sendChat(event)" class="row" style="gap: 8px;">
-          <input id="chat-msg" type="text" required placeholder="Ketik pesan bantuan..." class="mb-0" />
-          <button type="submit" class="btn btn-primary" style="padding: 11px 18px; flex-shrink: 0;">Kirim</button>
-        </form>
-      </section>
-
-      <!-- TAB: PROFILE -->
-      <section id="view-profile" class="tab-view hidden">
-        <div class="card">
-          <div class="text-2xs muted">ID Akun</div>
-          <div class="mono font-bold text-accent" id="prof-id">-</div>
-          <div class="card-title" id="prof-title" style="margin-top: 6px;">User</div>
-          <div class="text-2xs muted" id="prof-subtitle">-</div>
-        </div>
-
-        <form class="card" onsubmit="saveProfile(event)">
-          <div class="card-title" style="margin-bottom: 12px;">Pengaturan Akun</div>
-          <div class="field">
-            <label for="prof-name">Nama / Username</label>
-            <input id="prof-name" type="text" required />
+          <!-- ALUR MARKET 2: Banner Info -->
+          <div id="m2-workflow" class="hidden">
+            <div class="alert-banner alert-info">
+              <strong>ℹ️ Mode Market 2 — Data Mandiri Aktif</strong>
+              <p>Anda dapat menyiapkan data akun sendiri sesuai syarat (&le; 2008) dan langsung menyetorkannya melalui formulir di bawah ini tanpa perlu menunggu kuota admin.</p>
+            </div>
           </div>
-          <div class="field">
-            <label for="prof-email">Email</label>
-            <input id="prof-email" type="email" />
-          </div>
-          <div class="field">
-            <label for="prof-phone">Nomor HP</label>
-            <input id="prof-phone" type="tel" inputmode="tel" />
-          </div>
-          <div class="field">
-            <label for="prof-pass">Password Baru (Opsional)</label>
-            <input id="prof-pass" type="password" minlength="6" placeholder="Kosongkan jika tidak diubah" />
-          </div>
-          <button type="submit" class="btn btn-primary w-full">Simpan Profil</button>
-        </form>
 
-        <button type="button" class="btn btn-ghost w-full text-red" onclick="doLogout()">Sign Out</button>
-      </section>
-    </main>
+          <!-- Form Setor Hasil -->
+          <div class="card" id="deposit-form-card">
+            <div class="card-header">
+              <h2 class="card-title" id="deposit-form-title">3. Form Setor Hasil Tugas</h2>
+              <span id="deposit-line-count" class="badge badge-blue">0 Baris</span>
+            </div>
+            <form id="form-deposit" onsubmit="handleDepositSubmit(event)">
+              <div class="form-group">
+                <label for="deposit-textarea">Masukkan Data (1 Item per Baris: <code>ID/KodeAkses</code>)</label>
+                <textarea id="deposit-textarea" rows="6" placeholder="Contoh:&#10;user01@domain.com/Pass123&#10;user02@domain.com/Pass123" oninput="updateDepositLineCount()" required></textarea>
+              </div>
+              <div class="estimate-box">
+                <span>Estimasi Total Setoran:</span>
+                <strong id="deposit-estimate-rp">Rp 0</strong>
+              </div>
+              <button type="submit" id="btn-submit-deposit" class="btn btn-success btn-block">Kirim Laporan Setoran</button>
+            </form>
+          </div>
 
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
-      <div class="bottom-nav-inner">
-        <button type="button" class="nav-item active" data-tab="home" onclick="goTab('home')">
-          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          <!-- Riwayat Setoran -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Setoran Tugas</h2>
+            </div>
+            <div id="deposit-history-list" class="history-list">
+              <p class="empty-text">Belum ada riwayat setoran.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: WITHDRAW -->
+        <section id="view-withdraw" class="tab-view hidden">
+          <div class="hero-card compact">
+            <div class="hero-top">
+              <span class="hero-label">Saldo Dapat Ditarik</span>
+              <span class="badge badge-warning">Min Rp 20.000</span>
+            </div>
+            <div id="wd-available-balance" class="hero-balance">Rp 0</div>
+          </div>
+
+          <!-- Form Tujuan Pencairan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Tujuan Pencairan Dana</h2>
+            </div>
+            <form id="form-bank" onsubmit="handleSaveBank(event)">
+              <div class="form-group">
+                <label for="bank-method">Metode / Bank / E-Wallet</label>
+                <select id="bank-method" required>
+                  <option value="">-- Pilih Metode Pencairan --</option>
+                  <option value="DANA">DANA</option>
+                  <option value="GoPay">GoPay</option>
+                  <option value="OVO">OVO</option>
+                  <option value="ShopeePay">ShopeePay</option>
+                  <option value="Bank Jago">Bank Jago</option>
+                  <option value="SeaBank">SeaBank</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BRI">BRI</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bank-number">Nomor Rekening / Nomor HP E-Wallet</label>
+                <input type="text" id="bank-number" placeholder="Masukkan nomor tujuan" required />
+              </div>
+              <div class="form-group">
+                <label for="bank-holder">Atas Nama (Pemilik Rekening)</label>
+                <input type="text" id="bank-holder" placeholder="Nama lengkap sesuai akun" required />
+              </div>
+              <button type="submit" class="btn btn-secondary btn-block">Simpan Rekening</button>
+            </form>
+          </div>
+
+          <!-- Form Ajukan Penarikan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ajukan Penarikan Dana</h2>
+            </div>
+            <form id="form-withdraw" onsubmit="handleWithdrawSubmit(event)">
+              <div class="form-group">
+                <label for="wd-amount">Nominal Penarikan (Rp)</label>
+                <input type="number" id="wd-amount" min="20000" step="1000" placeholder="Minimal 20000" required />
+                <div class="preset-row">
+                  <button type="button" class="preset-chip" onclick="setWdAmount(20000)">20k</button>
+                  <button type="button" class="preset-chip" onclick="setWdAmount(50000)">50k</button>
+                  <button type="button" class="preset-chip" onclick="setWdAmount(100000)">100k</button>
+                  <button type="button" class="preset-chip" onclick="setWdMax()">Max</button>
+                </div>
+              </div>
+              <button type="submit" id="btn-submit-wd" class="btn btn-primary btn-block">Ajukan Withdraw Sekarang</button>
+            </form>
+          </div>
+
+          <!-- Riwayat Penarikan -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Penarikan</h2>
+            </div>
+            <div id="wd-history-list" class="history-list">
+              <p class="empty-text">Belum ada riwayat penarikan.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: LIVE CHAT -->
+        <section id="view-chat" class="tab-view hidden">
+          <div class="chat-wrapper">
+            <div class="chat-header-bar">
+              <div>
+                <h2 class="card-title">Live Chat Bantuan Admin</h2>
+                <span class="chat-sub">Terhubung langsung ke Telegram Support</span>
+              </div>
+              <span class="pill pill-on">ONLINE</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+              <div class="chat-empty">Mulai percakapan dengan admin jika ada kendala tugas atau pencairan.</div>
+            </div>
+
+            <form id="form-chat" class="chat-input-bar" onsubmit="handleSendChat(event)">
+              <input type="text" id="chat-input" placeholder="Tulis pesan untuk admin..." autocomplete="off" required />
+              <button type="submit" class="btn-send-chat" aria-label="Kirim Pesan">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 5: PROFILE -->
+        <section id="view-profile" class="tab-view hidden">
+          <div class="card">
+            <div class="profile-id-banner">
+              <span class="profile-id-label">Account User ID</span>
+              <div class="profile-id-row">
+                <strong id="profile-uid">USR-000000</strong>
+                <button type="button" class="btn-copy-xs" onclick="copyText(document.getElementById('profile-uid').textContent, 'User ID disalin')">Copy ID</button>
+              </div>
+            </div>
+
+            <form id="form-profile" onsubmit="handleUpdateProfile(event)">
+              <div class="form-group">
+                <label for="prof-name">Nama / Username</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-email">Email</label>
+                <input type="email" id="prof-email" placeholder="email@domain.com" />
+              </div>
+              <div class="form-group">
+                <label for="prof-phone">Nomor HP</label>
+                <input type="tel" id="prof-phone" placeholder="08123456789" />
+              </div>
+              <div class="form-group">
+                <label for="prof-password">Password Baru (Opsional)</label>
+                <input type="password" id="prof-password" minlength="6" placeholder="Kosongkan jika tidak ingin mengubah" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Simpan Profil</button>
+            </form>
+
+            <div class="divider"></div>
+            <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">Sign Out dari Akun</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Home</span>
         </button>
-        <button type="button" class="nav-item" data-tab="sell" onclick="goTab('sell')">
-          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>
+        <button type="button" class="nav-item" data-tab="sell" onclick="switchTab('sell')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Sell</span>
         </button>
-        <button type="button" class="nav-item" data-tab="withdraw" onclick="goTab('withdraw')">
-          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        <button type="button" class="nav-item" data-tab="withdraw" onclick="switchTab('withdraw')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           <span>Withdraw</span>
         </button>
-        <button type="button" class="nav-item" data-tab="chat" onclick="goTab('chat')">
-          <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        <button type="button" class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Live Chat</span>
         </button>
-        <button type="button" class="nav-item" data-tab="profile" onclick="goTab('profile')">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <button type="button" class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Profile</span>
         </button>
-      </div>
-    </nav>
+      </nav>
+    </div>
   </div>
 
   <script src="app.js"></script>
