@@ -1,442 +1,449 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MailVault — Gmail Deposit & Instant Payout</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #060B14; color: #F8FAFC; overflow-x: hidden; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .bg-grid {
-      background-image: radial-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px);
-      background-size: 20px 20px;
+    :root {
+      --bg: #060b14;
+      --surface: #0d1525;
+      --surface-2: #070c16;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --blue-light: #60a5fa;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
-    .card-surface {
-      background: #0D1525;
-      border: 1px solid rgba(51, 65, 85, 0.45);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .hero-gradient {
-      background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 52%, #0284C7 100%);
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
     }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #060B14; }
-    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    .hidden { display: none !important; }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb 55%, #0284c7);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    /* Typography */
+    .title-lg { font-size: 20px; font-weight: 800; }
+    .title-md { font-size: 15px; font-weight: 700; }
+    .text-xs { font-size: 12px; }
+    .text-2xs { font-size: 11px; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .b-green { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .b-red { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .b-amber { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .b-blue { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid rgba(37,99,235,0.4); }
+
+    /* Inputs & Buttons */
+    label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    button {
+      border: none;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.85; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 10px 12px;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+    /* Top Header & Bottom Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 11, 20, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .main-wrap { padding-bottom: 92px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #0a111e;
+      border-top: 1px solid var(--border);
+      padding: 8px 6px;
+    }
+    .bottom-nav-inner {
+      max-width: 440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .nav-item {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+    }
+    .nav-item.active { background: var(--blue); color: #fff; }
+
+    /* Sub-boxes */
+    .sub-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .market-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .market-btn.selected {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--blue);
+    }
+
+    /* Chat */
+    .chat-box {
+      height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 12px; word-break: break-word; }
+    .msg-user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-support { align-self: flex-start; background: #1e293b; color: #f1f5f9; border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      background: #0f172a;
+      border: 1px solid var(--blue);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      max-width: 90%;
+      text-align: center;
+    }
   </style>
 </head>
-<body class="bg-grid min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+<body>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
-    <div id="toast-inner" class="rounded-xl px-4 py-3 text-xs font-semibold shadow-2xl border backdrop-blur-md flex items-center gap-2.5 bg-slate-900/95 border-blue-500/40 text-blue-100">
-      <span id="toast-icon" class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
-      <span id="toast-text" class="leading-snug">Notification</span>
-    </div>
-  </div>
+  <div id="toast" class="hidden"></div>
 
-  <!-- ========================================================= -->
-  <!-- 1. AUTHENTICATION VIEW (SIGN IN & CREATE ACCOUNT)         -->
-  <!-- ========================================================= -->
-  <div id="auth-view" class="min-h-screen flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-md mx-auto card-surface rounded-3xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl hero-gradient flex items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">MailVault</h1>
-            <p class="text-[11px] font-medium text-blue-400">Gmail Deposit & Instant Payout</p>
-          </div>
+  <!-- ================= AUTH VIEW ================= -->
+  <div id="auth-view" class="container" style="padding-top: 40px;">
+    <div class="card">
+      <div class="row" style="margin-bottom: 18px;">
+        <div>
+          <div class="title-lg">MailVault</div>
+          <div class="text-xs" style="color: var(--blue-light);">Gmail Deposit & Instant Payout</div>
         </div>
-        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30 tabular-nums">
-          Rp 1,500 / acct
-        </span>
+        <span class="badge b-blue">Rp 1,500 / acct</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#070C16] border border-slate-800/80 mb-5">
-        <button type="button" id="tab-btn-login" onclick="switchAuthMode('login')" class="h-10 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/20">
-          Sign In
-        </button>
-        <button type="button" id="tab-btn-register" onclick="switchAuthMode('register')" class="h-10 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
-          Create Account
-        </button>
+      <div class="grid-2" style="background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 16px;">
+        <button type="button" id="tab-login-btn" class="btn-primary" style="padding: 9px;" onclick="setAuthTab('login')">Sign In</button>
+        <button type="button" id="tab-reg-btn" class="btn-secondary" style="padding: 9px; background: transparent;" onclick="setAuthTab('register')">Create Account</button>
       </div>
 
-      <!-- SIGN IN FORM -->
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number or Email Address</label>
-          <input id="login-contact" type="text" required placeholder="08123456789 or you@example.com" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+      <form id="form-login" onsubmit="doLogin(event)">
+        <div style="margin-bottom: 12px;">
+          <label>Nomor HP atau Email</label>
+          <input id="login-id" type="text" required placeholder="08123456789 atau email@gmail.com" />
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
-          <div class="relative">
-            <input id="login-password" type="password" required placeholder="Enter your password" class="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-            <button type="button" onclick="togglePass('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-400 p-1">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-            </button>
-          </div>
+        <div style="margin-bottom: 16px;">
+          <label>Password</label>
+          <input id="login-pass" type="password" required placeholder="Masukkan password" />
         </div>
-
-        <button id="login-submit-btn" type="submit" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/25 hover:opacity-95 active:scale-[0.99] transition">
-          Sign In
-        </button>
-
-        <p class="text-center text-xs text-slate-400 pt-1">
-          New here? <button type="button" onclick="switchAuthMode('register')" class="text-blue-400 font-semibold hover:underline">Create an account</button>
-        </p>
+        <button id="btn-login" type="submit" class="btn-primary">Sign In</button>
       </form>
 
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name / Username</label>
-          <input id="reg-name" type="text" required placeholder="e.g. Alex Morgan" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+      <form id="form-register" class="hidden" onsubmit="doRegister(event)">
+        <div style="margin-bottom: 12px;">
+          <label>Nama Lengkap / Username</label>
+          <input id="reg-name" type="text" required placeholder="Contoh: Billy" />
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number or Email Address</label>
-          <input id="reg-contact" type="text" required placeholder="08123456789 or you@example.com" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        <div style="margin-bottom: 12px;">
+          <label>Nomor HP atau Email</label>
+          <input id="reg-id" type="text" required placeholder="08123456789 atau email@gmail.com" />
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
-          <div class="relative">
-            <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-            <button type="button" onclick="togglePass('reg-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-400 p-1">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-            </button>
-          </div>
+        <div style="margin-bottom: 16px;">
+          <label>Password (Min. 6 karakter)</label>
+          <input id="reg-pass" type="password" minlength="6" required placeholder="Minimal 6 karakter" />
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Confirm Password</label>
-          <div class="relative">
-            <input id="reg-confirm" type="password" required minlength="6" placeholder="Re-enter your password" class="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#070C16] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
-            <button type="button" onclick="togglePass('reg-confirm')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-400 p-1">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <button id="reg-submit-btn" type="submit" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/25 hover:opacity-95 active:scale-[0.99] transition mt-1">
-          Create Account
-        </button>
-
-        <p class="text-center text-xs text-slate-400 pt-1">
-          Already registered? <button type="button" onclick="switchAuthMode('login')" class="text-blue-400 font-semibold hover:underline">Sign in instead</button>
-        </p>
+        <button id="btn-register" type="submit" class="btn-primary">Create Account</button>
       </form>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 2. MAIN DASHBOARD APPLICATION                             -->
-  <!-- ========================================================= -->
-  <div id="app-view" class="hidden min-h-screen pb-28">
-    <header class="sticky top-0 z-40 bg-[#060B14]/95 backdrop-blur-lg border-b border-slate-800/70">
-      <div class="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl hero-gradient flex items-center justify-center shadow-md shadow-blue-600/20">
-            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <span class="text-sm font-extrabold tracking-tight text-white">MAILVAULT</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span id="header-store-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            OPEN
-          </span>
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0D1525] border border-slate-800">
-            <span id="header-username" class="text-xs font-semibold text-slate-200 max-w-[90px] truncate">User</span>
-          </div>
-          <button type="button" onclick="logoutUser()" title="Sign Out" class="w-8 h-8 rounded-full bg-[#0D1525] border border-slate-800 flex items-center justify-center text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
+  <!-- ================= APP VIEW ================= -->
+  <div id="app-view" class="hidden main-wrap">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title-md" style="letter-spacing: 0.5px;">MAILVAULT</div>
+        <div class="row" style="gap: 8px;">
+          <span id="badge-store" class="badge b-green">OPEN</span>
+          <span id="hdr-user" class="text-xs" style="font-weight: 700;">User</span>
+          <button type="button" class="btn-secondary btn-sm" onclick="doLogout()">Keluar</button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
-
-      <!-- GLOBAL CLOSED MARKET BANNER -->
-      <div id="market-closed-banner" class="hidden rounded-2xl p-4 bg-rose-500/15 border border-rose-500/40 flex items-start gap-3">
-        <span class="text-lg leading-none mt-0.5">🔒</span>
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wide text-rose-300">Market Sedang Tutup (Offline)</h3>
-          <p class="text-[11px] text-rose-100/90 leading-relaxed mt-0.5">
-            Pengajuan kuota & setoran Gmail ditutup sementara. Kamu tetap bisa memantau riwayat atau menghubungi kami melalui menu <strong>Live Chat</strong>.
-          </p>
-        </div>
+    <div class="container">
+      <!-- CLOSED BANNER -->
+      <div id="closed-banner" class="card hidden" style="border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12);">
+        <div class="title-md" style="color: #fca5a5; margin-bottom: 4px;">🔒 Market Sedang Tutup (Offline)</div>
+        <div class="text-xs" style="color: #fecaca;">Request kuota & setoran baru ditutup sementara. Kamu tetap bisa cek riwayat atau kirim pesan lewat Live Chat.</div>
       </div>
 
-      <!-- ===================================== -->
-      <!-- TAB 1: HOME OVERVIEW                  -->
-      <!-- ===================================== -->
-      <section id="tab-home" class="space-y-4">
-        <div class="hero-gradient rounded-3xl p-5 shadow-xl shadow-blue-950/50 relative overflow-hidden">
-          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
-          <div class="absolute -right-4 -bottom-12 w-28 h-28 rounded-full bg-sky-300/10 pointer-events-none"></div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-100/90">Available Balance</span>
-            <span id="hero-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Market Open
-            </span>
+      <!-- TAB: HOME -->
+      <section id="view-home">
+        <div class="hero">
+          <div class="row" style="margin-bottom: 6px;">
+            <span class="text-2xs" style="font-weight: 700; text-transform: uppercase; opacity: 0.9;">Available Balance</span>
+            <span id="hero-pill" class="badge" style="background: rgba(255,255,255,0.2); color: #fff;">Market Open</span>
           </div>
-
-          <div id="home-balance" class="text-3xl font-extrabold text-white tracking-tight tabular-nums mb-1">
-            Rp 0
-          </div>
-          <p class="text-xs text-blue-100/85 mb-4 tabular-nums">
-            Rate: <span class="font-bold text-white">Rp 1,500</span> / accepted Gmail
-          </p>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="switchTab('sell')" class="h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-sm transition">
-              <span>Sell Gmail</span>
-              <span class="text-sm leading-none">+</span>
-            </button>
-            <button type="button" onclick="switchTab('withdraw')" class="h-10 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-              <span>Withdraw</span>
-              <span>↗</span>
-            </button>
+          <div id="val-balance" style="font-size: 30px; font-weight: 800; margin-bottom: 4px;">Rp 0</div>
+          <div class="text-xs" style="opacity: 0.9; margin-bottom: 16px;">Rate: <strong>Rp 1,500</strong> / akun Gmail diterima</div>
+          <div class="grid-2">
+            <button type="button" onclick="goTab('sell')" style="background: rgba(255,255,255,0.2); color: #fff; padding: 10px;">Sell Gmail +</button>
+            <button type="button" onclick="goTab('withdraw')" style="background: #fff; color: #1d4ed8; padding: 10px;">Withdraw ↗</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="card-surface rounded-2xl p-4">
-            <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center mb-2.5">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <p class="text-[11px] font-medium text-slate-400">Accepted Gmail</p>
-            <p id="stat-accepted-count" class="text-xl font-extrabold text-white tabular-nums mt-0.5">0</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">verified accounts</p>
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="text-2xs muted">Accepted Gmail</div>
+            <div id="val-accepted" class="title-lg" style="margin: 4px 0;">0</div>
+            <div class="text-2xs muted">akun terverifikasi</div>
           </div>
-
-          <div class="card-surface rounded-2xl p-4">
-            <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center mb-2.5">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <p class="text-[11px] font-medium text-slate-400">Total Earnings</p>
-            <p id="stat-total-earnings" class="text-xl font-extrabold text-white tabular-nums mt-0.5">Rp 0</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">all-time payout</p>
+          <div class="card" style="margin-bottom: 0;">
+            <div class="text-2xs muted">Total Earnings</div>
+            <div id="val-earnings" class="title-lg" style="margin: 4px 0;">Rp 0</div>
+            <div class="text-2xs muted">total pendapatan</div>
           </div>
         </div>
 
-        <!-- 2 MARKETS OVERVIEW -->
-        <div class="card-surface rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Available Channels</p>
-              <h2 class="text-sm font-bold text-white">Market Status</h2>
-            </div>
-            <button type="button" onclick="syncAllData(true)" class="text-xs font-semibold text-blue-400 hover:text-blue-300">
-              Refresh
-            </button>
+        <div class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div class="title-md">Status Market</div>
+            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
-          <div id="home-markets-list" class="space-y-2.5"></div>
+          <div id="home-markets"></div>
         </div>
 
-        <div class="card-surface rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Summary</p>
-              <h2 class="text-sm font-bold text-white">Deposit Status</h2>
-            </div>
-            <span id="stat-total-submissions" class="text-xs font-semibold text-slate-400 tabular-nums">0 batches</span>
+        <div class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div class="title-md">Ringkasan Setoran</div>
+            <span id="val-batches" class="text-2xs muted">0 batch</span>
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">⏳</div>
-              <div>
-                <p id="count-pending" class="text-base font-extrabold text-white tabular-nums leading-none">0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Pending</p>
-              </div>
-            </div>
-
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center text-xs font-bold">🔍</div>
-              <div>
-                <p id="count-checked" class="text-base font-extrabold text-white tabular-nums leading-none">0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Checked</p>
-              </div>
-            </div>
-
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</div>
-              <div>
-                <p id="count-accepted" class="text-base font-extrabold text-white tabular-nums leading-none">0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Accepted</p>
-              </div>
-            </div>
-
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center text-xs font-bold">✕</div>
-              <div>
-                <p id="count-rejected" class="text-base font-extrabold text-white tabular-nums leading-none">0</p>
-                <p class="text-[11px] text-slate-400 mt-1">Rejected</p>
-              </div>
-            </div>
+          <div class="grid-2">
+            <div class="sub-box"><div id="cnt-pending" class="title-md">0</div><div class="text-2xs muted">Pending</div></div>
+            <div class="sub-box"><div id="cnt-checked" class="title-md">0</div><div class="text-2xs muted">Checked</div></div>
+            <div class="sub-box"><div id="cnt-accepted" class="title-md" style="color:#34d399;">0</div><div class="text-2xs muted">Accepted</div></div>
+            <div class="sub-box"><div id="cnt-rejected" class="title-md" style="color:#f87171;">0</div><div class="text-2xs muted">Rejected</div></div>
           </div>
         </div>
       </section>
 
-      <!-- ===================================== -->
-      <!-- TAB 2: SELL GMAIL (2 MARKETS)         -->
-      <!-- ===================================== -->
-      <section id="tab-sell" class="space-y-4 hidden">
-        <div class="rounded-2xl p-3.5 bg-amber-500/10 border border-amber-500/35 flex items-start gap-3">
-          <span class="text-base leading-none mt-0.5">⚠️</span>
-          <div>
-            <h3 class="text-xs font-bold text-amber-300">Mandatory Birth Year Rule</h3>
-            <p class="text-[11px] text-amber-100/90 leading-relaxed mt-0.5">
-              Semua akun Gmail wajib menggunakan <span class="font-bold underline">tahun lahir 2008 atau lebih tua (≤ 2008)</span>. Akun dengan tahun lahir ≥ 2009 otomatis ditolak.
-            </p>
+      <!-- TAB: SELL -->
+      <section id="view-sell" class="hidden">
+        <div class="card" style="border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1);">
+          <div class="text-xs" style="font-weight: 700; color: #fcd34d; margin-bottom: 3px;">⚠️ Aturan Wajib Tahun Lahir</div>
+          <div class="text-2xs" style="color: #fef3c7;">Semua Gmail wajib memakai <strong>tahun lahir 2008 atau lebih tua (≤ 2008)</strong>. Tahun lahir ≥ 2009 otomatis ditolak.</div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div class="title-md">Pilih Market</div>
+            <span class="text-2xs" style="color: var(--blue-light); font-weight: 700;">Rp 1,500 / acct</span>
+          </div>
+          <div id="sell-markets"></div>
+        </div>
+
+        <!-- MARKET 1 WORKFLOW -->
+        <div id="m1-section">
+          <div class="card">
+            <div class="title-md" style="margin-bottom: 4px;">1. Request Daftar Email (Market 1)</div>
+            <div class="text-2xs muted" style="margin-bottom: 12px;">Alamat email & password disiapkan oleh admin.</div>
+            <label>Jumlah Email</label>
+            <div class="row" style="margin-bottom: 8px;">
+              <button type="button" class="btn-secondary" style="width: 44px;" onclick="changeQty(-1)">-</button>
+              <input id="req-qty" type="number" min="1" max="100" value="5" style="text-align: center; font-weight: 700;" oninput="updateEst()" />
+              <button type="button" class="btn-secondary" style="width: 44px;" onclick="changeQty(1)">+</button>
+            </div>
+            <div class="row" style="margin-bottom: 12px;">
+              <div class="row" style="gap: 6px;">
+                <button type="button" class="btn-secondary btn-sm" onclick="setQty(5)">5</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="setQty(10)">10</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="setQty(20)">20</button>
+              </div>
+              <span class="text-2xs muted">Estimasi: <strong id="est-text" style="color: var(--blue-light);">Rp 7,500</strong></span>
+            </div>
+            <button type="button" class="btn-primary" onclick="requestQuota()">Request Daftar Email</button>
+          </div>
+
+          <div class="card">
+            <div class="row" style="margin-bottom: 8px;">
+              <div>
+                <div class="title-md">2. Daftar Email & Password</div>
+                <div id="req-status-lbl" class="text-2xs muted">Belum ada request</div>
+              </div>
+              <div id="req-actions" class="row hidden" style="gap: 6px;">
+                <button type="button" class="btn-secondary btn-sm" style="background: rgba(16,185,129,0.2); color: #34d399;" onclick="fillDeposit()">Isi Setoran</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="copyAll()">Copy All</button>
+              </div>
+            </div>
+            <div id="pass-rule-box" class="sub-box hidden" style="border-color: rgba(37,99,235,0.45); margin-bottom: 10px;">
+              <div class="text-2xs" style="color: var(--blue-light); font-weight: 700;">🔑 ATURAN PASSWORD WAJIB</div>
+              <div id="pass-rule-val" class="text-xs" style="font-weight: 600; margin-top: 2px;"></div>
+            </div>
+            <div id="assigned-box" class="sub-box text-xs muted">Belum ada daftar email aktif.</div>
           </div>
         </div>
 
-        <!-- Pilih Market -->
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Pilih Jenis Market</h2>
-            <span class="text-[11px] font-bold text-blue-400 tabular-nums">Rp 1,500 / acct</span>
-          </div>
-          <div id="sell-markets-selector" class="space-y-2"></div>
+        <!-- MARKET 2 INFO -->
+        <div id="m2-section" class="card hidden" style="border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.08);">
+          <div class="title-md" style="color: #34d399; margin-bottom: 4px;">✨ Market 2 — Email Bebas</div>
+          <div class="text-2xs" style="color: #d1fae5;">Buat alamat Gmail & password bebas (tahun lahir ≤ 2008, tanpa nomor HP terkunci), lalu langsung setor di bawah.</div>
         </div>
 
-        <!-- KHUSUS MARKET 1: EMAIL DITENTUKAN ADMIN -->
-        <div id="market1-workflow" class="space-y-4">
-          <div class="card-surface rounded-2xl p-4 space-y-3.5">
-            <div>
-              <h2 class="text-sm font-bold text-white">1. Request Daftar Email (Market 1)</h2>
-              <p class="text-[11px] text-slate-400 mt-0.5">Alamat Gmail & password akan disiapkan khusus untuk kamu.</p>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Jumlah email yang ingin dibuat</label>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="adjustQty(-1)" class="w-11 h-11 rounded-xl bg-[#070C16] border border-slate-800 text-white font-bold text-base hover:border-blue-500 transition">-</button>
-                <input id="req-qty" type="number" min="1" max="100" value="5" oninput="updateEstPayout()" class="flex-1 h-11 px-3 rounded-xl bg-[#070C16] border border-slate-800 text-center text-sm font-bold text-white tabular-nums focus:outline-none focus:border-blue-500" />
-                <button type="button" onclick="adjustQty(1)" class="w-11 h-11 rounded-xl bg-[#070C16] border border-slate-800 text-white font-bold text-base hover:border-blue-500 transition">+</button>
-              </div>
-              <div class="flex items-center justify-between mt-2">
-                <div class="flex gap-1.5">
-                  <button type="button" onclick="setQty(5)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">5</button>
-                  <button type="button" onclick="setQty(10)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">10</button>
-                  <button type="button" onclick="setQty(20)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">20</button>
-                </div>
-                <span class="text-[11px] text-slate-400 tabular-nums">Est: <strong id="est-payout-text" class="text-blue-400">Rp 7,500</strong></span>
-              </div>
-            </div>
-
-            <button type="button" onclick="submitQuotaRequest()" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold shadow-lg shadow-blue-600/20 hover:opacity-95 active:scale-[0.99] transition">
-              Request Daftar Email
-            </button>
+        <!-- FORM SETOR -->
+        <div class="card">
+          <div class="row" style="margin-bottom: 6px;">
+            <div id="dep-title" class="title-md">3. Setor Akun Gmail</div>
+            <span id="dep-count" class="text-2xs" style="color: var(--blue-light); font-weight: 700;">0 akun</span>
           </div>
-
-          <div class="card-surface rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <h2 class="text-sm font-bold text-white">2. Daftar Email & Password Kamu</h2>
-                <p id="assigned-req-label" class="text-[11px] text-slate-400 truncate">Belum ada request aktif</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="fill-deposit-btn" onclick="fillAssignedToDeposit()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold hover:bg-emerald-600 hover:text-white transition">
-                  Isi ke Setoran
-                </button>
-                <button type="button" id="copy-all-btn" onclick="copyAllAssigned()" class="hidden px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 text-[11px] font-bold hover:bg-blue-600 hover:text-white transition">
-                  Copy All
-                </button>
-              </div>
-            </div>
-
-            <div id="password-rule-banner" class="hidden rounded-xl p-3 bg-blue-500/10 border border-blue-500/35 flex items-start gap-2.5">
-              <span class="text-sm leading-none mt-0.5">🔑</span>
-              <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300">Aturan Password Wajib</p>
-                <p id="password-rule-text" class="text-xs font-semibold text-white mt-0.5 break-words"></p>
-              </div>
-            </div>
-
-            <div id="assigned-emails-box" class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3.5 text-center">
-              <p class="text-xs text-slate-400">Ajukan request di atas. Daftar Gmail & password target akan otomatis muncul di sini.</p>
-            </div>
-          </div>
+          <div class="text-2xs muted" style="margin-bottom: 10px;">Format 1 akun per baris: <span class="mono" style="color: #93c5fd;">email@gmail.com/password</span></div>
+          <textarea id="dep-input" rows="4" class="mono" placeholder="contoh1@gmail.com/Pass1234&#10;contoh2@gmail.com/Pass1234" oninput="countDepLines()" style="margin-bottom: 12px;"></textarea>
+          <button type="button" class="btn-primary" onclick="submitDeposit()">Submit Deposit</button>
         </div>
 
-        <!-- INFO KHUSUS MARKET 2: EMAIL BEBAS -->
-        <div id="market2-info" class="hidden rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/35 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="text-sm">✨</span>
-            <h3 class="text-xs font-bold text-emerald-300">Market 2 — Email Bebas (Tanpa Tunggu List)</h3>
+        <div class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div class="title-md">Riwayat Setoran</div>
+            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
-          <p class="text-[11px] text-emerald-100/90 leading-relaxed">
-            Kamu bebas membuat nama alamat Gmail dan password sendiri (pastikan tahun lahir <strong>≤ 2008</strong> dan tidak memakai nomor HP/verifikasi terkunci), lalu langsung setor di form bawah ini.
-          </p>
-        </div>
-
-        <!-- FORM SETOR GMAIL -->
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 id="deposit-form-title" class="text-sm font-bold text-white">3. Setor Akun Gmail</h2>
-            <span id="deposit-line-count" class="text-[11px] font-bold text-blue-400 tabular-nums">0 accounts</span>
-          </div>
-
-          <p class="text-[11px] text-slate-400">
-            Tempel 1 akun per baris dengan format <code class="text-blue-300">email@gmail.com/password</code> (tahun lahir ≤ 2008).
-          </p>
-
-          <textarea id="deposit-accounts-input" rows="4" oninput="updateDepositCounter()" placeholder="contoh01@gmail.com/Pass1234&#10;contoh02@gmail.com/Pass1234" class="w-full p-3 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono leading-relaxed"></textarea>
-
-          <button type="button" onclick="submitGmailDeposit()" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold shadow-lg shadow-blue-600/20 hover:opacity-95 active:scale-[0.99] transition">
-            Submit Deposit
-          </button>
-        </div>
-
-        <!-- RIWAYAT SETORAN -->
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Riwayat Setoran</h2>
-            <button type="button" onclick="syncAllData(true)" class="text-[11px] font-semibold text-blue-400 hover:underline">Refresh</button>
-          </div>
-          <div id="deposit-history-list" class="space-y-2.5"></div>
+          <div id="dep-history"></div>
         </div>
       </section>
 
-      <!-- ===================================== -->
-      <!-- TAB 3: WITHDRAW                       -->
-      <!-- ===================================== -->
-      <section id="tab-withdraw" class="space-y-4 hidden">
-        <div class="card-surface rounded-2xl p-4 flex items-center justify-between">
+      <!-- TAB: WITHDRAW -->
+      <section id="view-withdraw" class="hidden">
+        <div class="card row">
           <div>
-            <p class="text-[11px] font-medium text-slate-400">Withdrawable Balance</p>
-            <p id="wd-balance-display" class="text-2xl font-extrabold text-white tabular-nums mt-0.5">Rp 0</p>
+            <div class="text-2xs muted">Saldo Dapat Ditarik</div>
+            <div id="wd-balance" class="title-lg" style="margin-top: 2px;">Rp 0</div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30 tabular-nums">
-            Min Rp 20,000
-          </span>
+          <span class="badge b-blue">Min Rp 20,000</span>
         </div>
 
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-white">Payout Destination</h2>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">E-Wallet / Bank</label>
-            <select id="payout-method" class="w-full h-11 px-3 rounded-xl bg-[#070C16] border border-slate-800 text-xs font-semibold text-white focus:outline-none focus:border-blue-500">
+        <div class="card">
+          <div class="title-md" style="margin-bottom: 12px;">Tujuan Pencairan</div>
+          <div style="margin-bottom: 10px;">
+            <label>E-Wallet / Bank</label>
+            <select id="wd-method">
               <option value="DANA">DANA</option>
               <option value="GoPay">GoPay</option>
               <option value="OVO">OVO</option>
@@ -447,613 +454,433 @@
               <option value="BRI">BRI</option>
             </select>
           </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid-2" style="margin-bottom: 12px;">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Account / Phone No.</label>
-              <input id="payout-number" type="text" placeholder="0812xxxx" class="w-full h-11 px-3 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 tabular-nums" />
+              <label>Nomor Tujuan</label>
+              <input id="wd-number" type="text" placeholder="0812xxxx" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Account Holder</label>
-              <input id="payout-holder" type="text" placeholder="Full Name" class="w-full h-11 px-3 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <label>Atas Nama</label>
+              <input id="wd-holder" type="text" placeholder="Nama Pemilik" />
             </div>
           </div>
-
-          <button type="button" onclick="savePayoutAccount()" class="w-full h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
-            Save Payout Account
-          </button>
+          <button type="button" class="btn-secondary" style="width: 100%;" onclick="savePayout()">Simpan Rekening</button>
         </div>
 
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-white">Request Withdrawal</h2>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Amount (IDR)</label>
-            <input id="wd-amount" type="number" min="20000" step="1000" placeholder="Minimum 20000" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-sm font-bold text-white placeholder-slate-500 tabular-nums focus:outline-none focus:border-blue-500" />
-            <div class="grid grid-cols-4 gap-1.5 mt-2">
-              <button type="button" onclick="setWdAmount(20000)" class="py-1.5 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">20k</button>
-              <button type="button" onclick="setWdAmount(50000)" class="py-1.5 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">50k</button>
-              <button type="button" onclick="setWdAmount(100000)" class="py-1.5 rounded-lg bg-slate-800/80 text-[11px] font-semibold text-slate-300 hover:bg-blue-600 hover:text-white transition">100k</button>
-              <button type="button" onclick="setWdMax()" class="py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-[11px] font-bold text-blue-300 hover:bg-blue-600 hover:text-white transition">Max</button>
-            </div>
+        <div class="card">
+          <div class="title-md" style="margin-bottom: 10px;">Ajukan Penarikan</div>
+          <label>Nominal (IDR)</label>
+          <input id="wd-amount" type="number" min="20000" step="1000" placeholder="Minimal 20000" style="margin-bottom: 8px;" />
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <button type="button" class="btn-secondary btn-sm" onclick="setWd(20000)">20k</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="setWd(50000)">50k</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="setWd(100000)">100k</button>
+            <button type="button" class="btn-secondary btn-sm" style="color: #93c5fd;" onclick="setWdMax()">Max</button>
           </div>
-
-          <button type="button" onclick="submitWithdrawal()" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold shadow-lg shadow-blue-600/20 hover:opacity-95 active:scale-[0.99] transition">
-            Submit Withdrawal
-          </button>
+          <button type="button" class="btn-primary" onclick="submitWithdraw()">Submit Withdrawal</button>
         </div>
 
-        <div class="card-surface rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Withdrawal History</h2>
-            <button type="button" onclick="syncAllData(true)" class="text-[11px] font-semibold text-blue-400 hover:underline">Refresh</button>
+        <div class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div class="title-md">Riwayat Penarikan</div>
+            <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Refresh</button>
           </div>
-          <div id="withdraw-history-list" class="space-y-2.5"></div>
+          <div id="wd-history"></div>
         </div>
       </section>
 
-      <!-- ===================================== -->
-      <!-- TAB 4: LIVE CHAT BANTUAN              -->
-      <!-- ===================================== -->
-      <section id="tab-chat" class="space-y-3 hidden">
-        <div class="card-surface rounded-2xl p-4 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl hero-gradient flex items-center justify-center text-white font-bold">
-              💬
-            </div>
-            <div>
-              <h2 class="text-sm font-bold text-white">Live Chat Bantuan</h2>
-              <p id="chat-status-sub" class="text-[11px] text-emerald-400">Online • Siap membantu kendala kamu</p>
-            </div>
+      <!-- TAB: LIVE CHAT -->
+      <section id="view-chat" class="hidden">
+        <div class="card row">
+          <div>
+            <div class="title-md">💬 Live Chat Bantuan</div>
+            <div id="chat-sub" class="text-2xs" style="color: #34d399;">Online • Siap membantu kendala kamu</div>
           </div>
-          <button type="button" onclick="syncAllData(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-[11px] font-semibold text-blue-400 hover:text-white">
-            Sync
-          </button>
+          <button type="button" class="btn-secondary btn-sm" onclick="syncAll(true)">Sync</button>
         </div>
 
-        <div id="chat-messages-box" class="card-surface rounded-2xl p-3.5 h-[360px] overflow-y-auto space-y-2.5 flex flex-col">
-          <div class="text-center text-xs text-slate-500 my-auto">
-            Tulis pesan di bawah jika mengalami kendala request, setoran, atau penarikan dana.
-          </div>
-        </div>
+        <div id="chat-list" class="chat-box"></div>
 
-        <form onsubmit="sendLiveChatMessage(event)" class="card-surface rounded-2xl p-2.5 flex items-center gap-2">
-          <input id="chat-input" type="text" required placeholder="Ketik kendala atau pertanyaan kamu..." class="flex-1 h-10 px-3 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-          <button type="submit" class="h-10 px-4 rounded-xl hero-gradient text-white text-xs font-bold shrink-0 hover:opacity-95 transition">
-            Kirim
-          </button>
+        <form onsubmit="sendChat(event)" class="row" style="gap: 8px;">
+          <input id="chat-msg" type="text" required placeholder="Ketik pesan bantuan..." />
+          <button type="submit" class="btn-primary" style="width: auto; padding: 11px 18px;">Kirim</button>
         </form>
       </section>
 
-      <!-- ===================================== -->
-      <!-- TAB 5: PROFILE                        -->
-      <!-- ===================================== -->
-      <section id="tab-profile" class="space-y-4 hidden">
-        <div class="card-surface rounded-2xl p-4 flex items-center gap-3.5">
-          <div id="profile-avatar" class="w-12 h-12 rounded-2xl hero-gradient flex items-center justify-center text-base font-extrabold text-white shrink-0">
-            U
-          </div>
-          <div class="min-w-0">
-            <h2 id="profile-display-name" class="text-sm font-bold text-white truncate">User</h2>
-            <p id="profile-display-contact" class="text-xs text-slate-400 truncate">-</p>
-          </div>
+      <!-- TAB: PROFILE -->
+      <section id="view-profile" class="hidden">
+        <div class="card">
+          <div class="title-md" id="prof-title">User</div>
+          <div class="text-2xs muted" id="prof-subtitle">-</div>
         </div>
 
-        <form onsubmit="saveProfileSettings(event)" class="card-surface rounded-2xl p-4 space-y-3.5">
-          <h3 class="text-sm font-bold text-white">Account Details</h3>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name / Username</label>
-            <input id="prof-name" type="text" required class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white focus:outline-none focus:border-blue-500" />
+        <form class="card" onsubmit="saveProfile(event)">
+          <div class="title-md" style="margin-bottom: 12px;">Pengaturan Akun</div>
+          <div style="margin-bottom: 10px;">
+            <label>Nama / Username</label>
+            <input id="prof-name" type="text" required />
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
-            <input id="prof-email" type="email" placeholder="you@example.com" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <div style="margin-bottom: 10px;">
+            <label>Email</label>
+            <input id="prof-email" type="email" />
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number</label>
-            <input id="prof-phone" type="tel" placeholder="08123456789" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 tabular-nums" />
+          <div style="margin-bottom: 10px;">
+            <label>Nomor HP</label>
+            <input id="prof-phone" type="tel" />
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">New Password (Optional)</label>
-            <input id="prof-password" type="password" minlength="6" placeholder="Leave blank to keep current password" class="w-full h-11 px-3.5 rounded-xl bg-[#070C16] border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <div style="margin-bottom: 14px;">
+            <label>Password Baru (Opsional)</label>
+            <input id="prof-pass" type="password" minlength="6" placeholder="Kosongkan jika tidak diubah" />
           </div>
-
-          <button type="submit" class="w-full h-11 rounded-xl hero-gradient text-white text-xs font-bold shadow-lg shadow-blue-600/20 hover:opacity-95 transition">
-            Save Profile
-          </button>
+          <button type="submit" class="btn-primary">Simpan Profil</button>
         </form>
 
-        <button type="button" onclick="logoutUser()" class="w-full h-11 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold hover:bg-rose-500/20 transition">
-          Sign Out
-        </button>
+        <button type="button" class="btn-secondary" style="width: 100%; color: #f87171;" onclick="doLogout()">Sign Out</button>
       </section>
-    </main>
+    </div>
 
-    <!-- Bottom Navigation Bar (5 Tabs) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-[#0A111E] border-t border-slate-800">
-      <div class="max-w-md mx-auto grid grid-cols-5 gap-1 px-1.5 py-2">
-        <button type="button" data-nav="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-blue-600 text-white transition">
-          <svg class="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span class="text-[10px] font-bold">Home</span>
-        </button>
-
-        <button type="button" data-nav="sell" onclick="switchTab('sell')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-          <svg class="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <span class="text-[10px] font-bold">Sell</span>
-        </button>
-
-        <button type="button" data-nav="withdraw" onclick="switchTab('withdraw')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-          <svg class="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-          <span class="text-[10px] font-bold">Withdraw</span>
-        </button>
-
-        <button type="button" data-nav="chat" onclick="switchTab('chat')" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-          <svg class="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-          <span class="text-[10px] font-bold">Live Chat</span>
-        </button>
-
-        <button type="button" data-nav="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
-          <svg class="w-4 h-4 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span class="text-[10px] font-bold">Profile</span>
-        </button>
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-tab="home" onclick="goTab('home')"><span>🏠</span><span>Home</span></button>
+        <button type="button" class="nav-item" data-tab="sell" onclick="goTab('sell')"><span>📧</span><span>Sell</span></button>
+        <button type="button" class="nav-item" data-tab="withdraw" onclick="goTab('withdraw')"><span>💳</span><span>Withdraw</span></button>
+        <button type="button" class="nav-item" data-tab="chat" onclick="goTab('chat')"><span>💬</span><span>Live Chat</span></button>
+        <button type="button" class="nav-item" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Profile</span></button>
       </div>
     </nav>
   </div>
 
   <script>
-    const RATE_PER_GMAIL = 1500;
-    const MIN_WITHDRAW = 20000;
-    const DB_BASE = "https://sender-d717d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const RATE = 1500;
+    const MIN_WD = 20000;
+    const DB = "https://sender-d717d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const BOT_MAIN = "9165631176:AAEyGIXozAWKoVrMrnDv2ZjuK4OCm73nww8";
+    const BOT_CHAT = "9178421751:AAHKeN6qE5XhkEF16RUEMmdMOo4T9aBIiA4";
+    const ADMIN_CHAT_ID = 8884170164;
+    const SESS_KEY = "mailvault_uid_v2";
 
-    // BOT 1: ORDER & KONTROL MARKET
-    const MAIN_BOT_TOKEN = "9165631176:AAEyGIXozAWKoVrMrnDv2ZjuK4OCm73nww8";
-    // BOT 2: KHUSUS LIVE CHAT BANTUAN
-    const CHAT_BOT_TOKEN = "9178421751:AAHKeN6qE5XhkEF16RUEMmdMOo4T9aBIiA4";
-    const CHAT_ID = 8884170164;
-    const SESSION_KEY = "mailvault_session_v1";
-
-    let currentUser = null;
+    let user = null;
     let storeOpen = true;
-    let markets = [
-      { id: "market1", name: "Market 1 — Email Ditentukan", desc: "Request kuota, alamat & password disiapkan", active: true },
-      { id: "market2", name: "Market 2 — Email Bebas", desc: "Buat alamat Gmail sendiri & langsung setor", active: true }
-    ];
-    let selectedMarketId = "market1";
-    let isSyncing = false;
+    let m1Open = true;
+    let m2Open = true;
+    let activeMarket = "market1";
+    let syncing = false;
 
-    function formatIDR(num) {
-      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    const idr = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    async function fbGet(path) {
+      const r = await fetch(`${DB}/${path}.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) throw new Error("DB error");
+      return r.json();
     }
 
-    function normalizeAssignedEntry(entry) {
-      if (typeof entry === "object" && entry !== null) {
-        return { email: String(entry.email || "").trim(), pass: String(entry.pass || "").trim() };
-      }
-      const raw = String(entry || "").trim();
-      if (raw.includes("/")) {
-        const idx = raw.indexOf("/");
-        return { email: raw.slice(0, idx).trim(), pass: raw.slice(idx + 1).trim() };
-      }
-      if (raw.includes(":")) {
-        const idx = raw.indexOf(":");
-        return { email: raw.slice(0, idx).trim(), pass: raw.slice(idx + 1).trim() };
-      }
-      return { email: raw, pass: "" };
-    }
-
-    function showToast(message, type = "info") {
-      const box = document.getElementById("toast-box");
-      const inner = document.getElementById("toast-inner");
-      const icon = document.getElementById("toast-icon");
-      const text = document.getElementById("toast-text");
-
-      text.textContent = message;
-      inner.className = "rounded-xl px-4 py-3 text-xs font-semibold shadow-2xl border backdrop-blur-md flex items-center gap-2.5";
-
-      if (type === "error") {
-        inner.classList.add("bg-rose-950/95", "border-rose-500/40", "text-rose-100");
-        icon.className = "w-2 h-2 rounded-full bg-rose-400 shrink-0";
-      } else if (type === "success") {
-        inner.classList.add("bg-emerald-950/95", "border-emerald-500/40", "text-emerald-100");
-        icon.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
-      } else {
-        inner.classList.add("bg-slate-900/95", "border-blue-500/40", "text-blue-100");
-        icon.className = "w-2 h-2 rounded-full bg-blue-400 shrink-0";
-      }
-
-      box.classList.remove("opacity-0", "-translate-y-3");
-      box.classList.add("opacity-100", "translate-y-0");
-
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        box.classList.remove("opacity-100", "translate-y-0");
-        box.classList.add("opacity-0", "-translate-y-3");
-      }, 2800);
-    }
-
-    async function dbGet(path) {
-      const res = await fetch(`${DB_BASE}/${path}.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Request failed");
-      return res.json();
-    }
-
-    async function dbPut(path, data) {
-      const res = await fetch(`${DB_BASE}/${path}.json`, {
+    async function fbPut(path, val) {
+      const r = await fetch(`${DB}/${path}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(val)
       });
-      if (!res.ok) throw new Error("Save failed");
-      return res.json();
+      if (!r.ok) throw new Error("DB put error");
+      return r.json();
     }
 
-    async function dbPatch(path, data) {
-      const res = await fetch(`${DB_BASE}/${path}.json`, {
+    async function fbPatch(path, val) {
+      const r = await fetch(`${DB}/${path}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(val)
       });
-      if (!res.ok) throw new Error("Update failed");
-      return res.json();
+      if (!r.ok) throw new Error("DB patch error");
+      return r.json();
     }
 
-    async function saveCurrentUser() {
-      if (!currentUser) return;
-      await dbPut(`users/${currentUser.id}`, currentUser);
-    }
-
-    async function sendMainBotText(text) {
+    async function tgSend(token, text) {
       try {
-        await fetch(`https://api.telegram.org/bot${MAIN_BOT_TOKEN}/sendMessage`, {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" })
+          body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text, parse_mode: "HTML" })
         });
       } catch (e) {}
     }
 
-    async function sendChatBotText(text) {
-      try {
-        await fetch(`https://api.telegram.org/bot${CHAT_BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" })
-        });
-      } catch (e) {}
+    function parseItem(entry) {
+      if (typeof entry === "object" && entry) return { email: String(entry.email || ""), pass: String(entry.pass || "") };
+      const s = String(entry || "");
+      const idx = s.indexOf("/");
+      return idx > -1 ? { email: s.slice(0, idx).trim(), pass: s.slice(idx + 1).trim() } : { email: s.trim(), pass: "" };
     }
 
-    async function processMainBotCommands() {
+    // ============ BOT 1: ORDER & MARKET ============
+    async function pollMainBot() {
       try {
-        const state = (await dbGet("botStateMain")) || { lastUpdateId: 0 };
-        const offset = Number(state.lastUpdateId || 0) + 1;
+        const st = (await fbGet("botOffset/main")) || 0;
+        const r = await fetch(`https://api.telegram.org/bot${BOT_MAIN}/getUpdates?offset=${Number(st) + 1}&timeout=0`, { cache: "no-store" });
+        const j = await r.json();
+        if (!j.ok || !j.result || !j.result.length) return;
 
-        const res = await fetch(`https://api.telegram.org/bot${MAIN_BOT_TOKEN}/getUpdates?offset=${offset}&timeout=0`, { cache: "no-store" });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!json.ok || !Array.isArray(json.result) || json.result.length === 0) return;
+        let maxId = Number(st);
+        for (const u of j.result) {
+          if (u.update_id > maxId) maxId = u.update_id;
+          const m = u.message;
+          if (!m || m.chat.id !== ADMIN_CHAT_ID || !m.text) continue;
 
-        let maxId = Number(state.lastUpdateId || 0);
-
-        for (const upd of json.result) {
-          if (upd.update_id > maxId) maxId = upd.update_id;
-          const msg = upd.message;
-          if (!msg || msg.chat.id !== CHAT_ID || !msg.text) continue;
-
-          const rawText = msg.text.trim();
-          const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
-          const firstLine = lines[0] || "";
-          const parts = firstLine.split(/\s+/);
-          const cmd = parts[0].toLowerCase().split("@")[0];
-
-          if (cmd === "/start" || cmd === "/menu" || cmd === "/help") {
-            const curCfg = (await dbGet("marketConfig")) || { storeOpen: true, market1: true, market2: true };
-            await sendMainBotText(
-              `📋 <b>MAILVAULT ORDER & MARKET PANEL</b>\n` +
-              `━━━━━━━━━━━━━━━━━━\n` +
-              `Status Toko: <b>${curCfg.storeOpen !== false ? "🟢 OPEN" : "🔴 CLOSED"}</b>\n` +
-              `• Market 1 (Email Ditentukan): <b>${curCfg.market1 !== false ? "ON" : "OFF"}</b>\n` +
-              `• Market 2 (Email Bebas): <b>${curCfg.market2 !== false ? "ON" : "OFF"}</b>\n\n` +
-              `<b>Kontrol Market:</b>\n` +
-              `• <code>/open</code> — Buka Market\n` +
-              `• <code>/close</code> — Tutup Market (Offline)\n` +
-              `• <code>/m1 on</code> / <code>/m1 off</code> — Market 1\n` +
-              `• <code>/m2 on</code> / <code>/m2 off</code> — Market 2\n\n` +
-              `<b>Proses Transaksi:</b>\n` +
-              `• <code>/kirim REQ-123456</code> lalu baris bawah isi <code>email@gmail.com/pass</code>\n` +
-              `• <code>/tolak REQ-123456</code> — Tolak request\n` +
-              `• <code>/check DEP-123456</code> — Tandai Checked\n` +
-              `• <code>/acc DEP-123456</code> — Terima & tambah saldo\n` +
-              `• <code>/reject DEP-123456</code> — Tolak setoran\n` +
-              `• <code>/wd_ok WD-123456</code> — Withdraw sukses\n` +
-              `• <code>/wd_no WD-123456</code> — Withdraw ditolak`
-            );
-          } else if (cmd === "/open") {
-            await dbPatch("marketConfig", { storeOpen: true });
-            await sendMainBotText(`🟢 <b>MARKET OPEN!</b> Semua layanan sekarang aktif.`);
-          } else if (cmd === "/close") {
-            await dbPatch("marketConfig", { storeOpen: false });
-            await sendMainBotText(`🔴 <b>MARKET CLOSED!</b> Mode offline aktif, user tidak bisa mengajukan request/setoran baru.`);
-          } else if (cmd === "/m1") {
-            const val = (parts[1] || "").toLowerCase() === "on";
-            await dbPatch("marketConfig", { market1: val });
-            await sendMainBotText(`🏪 <b>Market 1 (Email Ditentukan):</b> ${val ? "🟢 ON" : "🔴 OFF"}`);
-          } else if (cmd === "/m2") {
-            const val = (parts[1] || "").toLowerCase() === "on";
-            await dbPatch("marketConfig", { market2: val });
-            await sendMainBotText(`🏪 <b>Market 2 (Email Bebas):</b> ${val ? "🟢 ON" : "🔴 OFF"}`);
-          } else if (cmd === "/kirim" && parts[1]) {
-            const reqId = parts[1].toUpperCase();
-            const bodyLines = lines.slice(1);
-            const items = [];
-            const notes = [];
-            bodyLines.forEach(line => {
-              if (line.includes("@") && line.includes("/")) {
-                const idx = line.indexOf("/");
-                items.push({ email: line.slice(0, idx).trim(), pass: line.slice(idx + 1).trim() });
-              } else {
-                notes.push(line);
-              }
-            });
-            const uniquePasses = [...new Set(items.map(i => i.pass).filter(Boolean))];
-            const passwordRule = notes.length > 0
-              ? notes.join(" • ")
-              : uniquePasses.length === 1
-                ? `Semua akun WAJIB memakai password: ${uniquePasses[0]}`
-                : "Setiap akun WAJIB memakai password sesuai daftar di bawah.";
-
-            await dbPut(`emailLists/${reqId}`, { items, passwordRule, updatedAt: Date.now() });
-            await sendMainBotText(`✅ <b>${items.length} akun</b> tersimpan untuk <code>${reqId}</code>!\n🔑 <b>Aturan Password:</b> <code>${passwordRule}</code>`);
-          } else if (cmd === "/tolak" && parts[1]) {
-            const reqId = parts[1].toUpperCase();
-            await dbPut(`emailLists/${reqId}`, { rejected: true });
-            await sendMainBotText(`❌ Request <code>${reqId}</code> ditolak.`);
-          } else if (cmd === "/check" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await dbPatch("depositStatus", { [depId]: "checked" });
-            await sendMainBotText(`🔍 Setoran <code>${depId}</code> diubah menjadi <b>CHECKED</b>.`);
-          } else if (cmd === "/acc" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await dbPatch("depositStatus", { [depId]: "accepted" });
-            await sendMainBotText(`✅ Setoran <code>${depId}</code> <b>ACCEPTED</b>! Saldo user otomatis bertambah.`);
-          } else if (cmd === "/reject" && parts[1]) {
-            const depId = parts[1].toUpperCase();
-            await dbPatch("depositStatus", { [depId]: "rejected" });
-            await sendMainBotText(`❌ Setoran <code>${depId}</code> <b>REJECTED</b>.`);
-          } else if (cmd === "/wd_ok" && parts[1]) {
-            const wdId = parts[1].toUpperCase();
-            await dbPatch("withdrawStatus", { [wdId]: "success" });
-            await sendMainBotText(`✅ Penarikan <code>${wdId}</code> ditandai <b>SUCCESS</b>.`);
-          } else if (cmd === "/wd_no" && parts[1]) {
-            const wdId = parts[1].toUpperCase();
-            await dbPatch("withdrawStatus", { [wdId]: "rejected" });
-            await sendMainBotText(`❌ Penarikan <code>${wdId}</code> <b>REJECTED</b> & saldo user dikembalikan.`);
-          }
-        }
-
-        await dbPut("botStateMain", { lastUpdateId: maxId });
-      } catch (e) {}
-    }
-
-    async function processChatBotCommands() {
-      try {
-        const state = (await dbGet("botStateChat")) || { lastUpdateId: 0 };
-        const offset = Number(state.lastUpdateId || 0) + 1;
-
-        const res = await fetch(`https://api.telegram.org/bot${CHAT_BOT_TOKEN}/getUpdates?offset=${offset}&timeout=0`, { cache: "no-store" });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!json.ok || !Array.isArray(json.result) || json.result.length === 0) return;
-
-        let maxId = Number(state.lastUpdateId || 0);
-
-        for (const upd of json.result) {
-          if (upd.update_id > maxId) maxId = upd.update_id;
-          const msg = upd.message;
-          if (!msg || msg.chat.id !== CHAT_ID || !msg.text) continue;
-
-          const rawText = msg.text.trim();
-          const parts = rawText.split(/\s+/);
+          const lines = m.text.trim().split("\n").map(x => x.trim()).filter(Boolean);
+          const parts = (lines[0] || "").split(/\s+/);
           const cmd = parts[0].toLowerCase().split("@")[0];
 
           if (cmd === "/start" || cmd === "/help") {
-            await sendChatBotText(
-              `💬 <b>MAILVAULT LIVE CHAT SUPPORT</b>\n` +
-              `━━━━━━━━━━━━━━━━━━\n` +
-              `Bot ini khusus menerima pesan bantuan dari user.\n\n` +
-              `<b>Cara membalas chat user:</b>\n` +
-              `<code>/balas USR-123456 Halo, kendala sudah dibantu ya.</code>\n\n` +
-              `<i>Tips: Kamu juga bisa langsung Reply (balas) pesan notifikasi chat dari user tanpa mengetik User ID.</i>`
+            await tgSend(BOT_MAIN,
+              `📋 <b>MAILVAULT ORDER PANEL</b>\n` +
+              `• <code>/open</code> | <code>/close</code>\n` +
+              `• <code>/m1 on</code> | <code>/m1 off</code>\n` +
+              `• <code>/m2 on</code> | <code>/m2 off</code>\n` +
+              `• <code>/kirim REQ-xxx</code> (baris bawah: email/pass)\n` +
+              `• <code>/tolak REQ-xxx</code>\n` +
+              `• <code>/check DEP-xxx</code> | <code>/acc DEP-xxx</code> | <code>/reject DEP-xxx</code>\n` +
+              `• <code>/wd_ok WD-xxx</code> | <code>/wd_no WD-xxx</code>`
             );
-          } else if (cmd === "/balas" && parts[1]) {
-            const targetUid = parts[1];
-            const replyText = rawText.replace(/^\/balas\s+\S+\s*/i, "").trim();
-            if (replyText) {
-              await pushReplyToUser(targetUid, replyText);
-            }
-          } else if (msg.reply_to_message && msg.reply_to_message.text) {
-            const match = msg.reply_to_message.text.match(/USR-\d+/);
-            if (match && !rawText.startsWith("/")) {
-              await pushReplyToUser(match[0], rawText);
-            }
+          } else if (cmd === "/open") {
+            await fbPatch("marketConfig", { storeOpen: true });
+            await tgSend(BOT_MAIN, "🟢 Market sekarang <b>OPEN</b>.");
+          } else if (cmd === "/close") {
+            await fbPatch("marketConfig", { storeOpen: false });
+            await tgSend(BOT_MAIN, "🔴 Market sekarang <b>CLOSED</b>.");
+          } else if (cmd === "/m1") {
+            const on = (parts[1] || "").toLowerCase() === "on";
+            await fbPatch("marketConfig", { market1: on });
+            await tgSend(BOT_MAIN, `Market 1: <b>${on ? "ON" : "OFF"}</b>`);
+          } else if (cmd === "/m2") {
+            const on = (parts[1] || "").toLowerCase() === "on";
+            await fbPatch("marketConfig", { market2: on });
+            await tgSend(BOT_MAIN, `Market 2: <b>${on ? "ON" : "OFF"}</b>`);
+          } else if (cmd === "/kirim" && parts[1]) {
+            const reqId = parts[1].toUpperCase();
+            const items = [];
+            const notes = [];
+            lines.slice(1).forEach(l => {
+              if (l.includes("@") && l.includes("/")) {
+                const i = l.indexOf("/");
+                items.push({ email: l.slice(0, i).trim(), pass: l.slice(i + 1).trim() });
+              } else {
+                notes.push(l);
+              }
+            });
+            const passes = [...new Set(items.map(x => x.pass).filter(Boolean))];
+            const rule = notes.length ? notes.join(" • ") : (passes.length === 1 ? `Wajib pakai password: ${passes[0]}` : "Gunakan password sesuai daftar di bawah.");
+            await fbPut(`emailLists/${reqId}`, { items, passwordRule: rule });
+            await tgSend(BOT_MAIN, `✅ <b>${items.length} akun</b> dikirim ke <code>${reqId}</code>.`);
+          } else if (cmd === "/tolak" && parts[1]) {
+            const reqId = parts[1].toUpperCase();
+            await fbPut(`emailLists/${reqId}`, { rejected: true });
+            await tgSend(BOT_MAIN, `❌ Request <code>${reqId}</code> ditolak.`);
+          } else if (cmd === "/check" && parts[1]) {
+            const depId = parts[1].toUpperCase();
+            await fbPatch("depositStatus", { [depId]: "checked" });
+            await tgSend(BOT_MAIN, `🔍 <code>${depId}</code> -> <b>CHECKED</b>`);
+          } else if (cmd === "/acc" && parts[1]) {
+            const depId = parts[1].toUpperCase();
+            await fbPatch("depositStatus", { [depId]: "accepted" });
+            await tgSend(BOT_MAIN, `✅ <code>${depId}</code> -> <b>ACCEPTED</b>`);
+          } else if (cmd === "/reject" && parts[1]) {
+            const depId = parts[1].toUpperCase();
+            await fbPatch("depositStatus", { [depId]: "rejected" });
+            await tgSend(BOT_MAIN, `❌ <code>${depId}</code> -> <b>REJECTED</b>`);
+          } else if (cmd === "/wd_ok" && parts[1]) {
+            const wdId = parts[1].toUpperCase();
+            await fbPatch("withdrawStatus", { [wdId]: "success" });
+            await tgSend(BOT_MAIN, `✅ <code>${wdId}</code> -> <b>SUCCESS</b>`);
+          } else if (cmd === "/wd_no" && parts[1]) {
+            const wdId = parts[1].toUpperCase();
+            await fbPatch("withdrawStatus", { [wdId]: "rejected" });
+            await tgSend(BOT_MAIN, `❌ <code>${wdId}</code> -> <b>REJECTED</b>`);
           }
         }
-
-        await dbPut("botStateChat", { lastUpdateId: maxId });
+        await fbPut("botOffset/main", maxId);
       } catch (e) {}
     }
 
-    async function pushReplyToUser(targetUid, replyText) {
-      const targetUser = await dbGet(`users/${targetUid}`);
-      if (targetUser) {
-        const chats = Array.isArray(targetUser.chats) ? targetUser.chats : Object.values(targetUser.chats || {});
-        chats.push({
-          sender: "support",
-          text: replyText,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        });
-        targetUser.chats = chats;
-        await dbPut(`users/${targetUid}`, targetUser);
-        await sendChatBotText(`✅ Balasan terkirim ke <b>${escapeHTML(targetUser.name)}</b> (<code>${targetUid}</code>).`);
-      } else {
-        await sendChatBotText(`⚠️ User <code>${targetUid}</code> tidak ditemukan.`);
-      }
+    // ============ BOT 2: LIVE CHAT ============
+    async function pollChatBot() {
+      try {
+        const st = (await fbGet("botOffset/chat")) || 0;
+        const r = await fetch(`https://api.telegram.org/bot${BOT_CHAT}/getUpdates?offset=${Number(st) + 1}&timeout=0`, { cache: "no-store" });
+        const j = await r.json();
+        if (!j.ok || !j.result || !j.result.length) return;
+
+        let maxId = Number(st);
+        for (const u of j.result) {
+          if (u.update_id > maxId) maxId = u.update_id;
+          const m = u.message;
+          if (!m || m.chat.id !== ADMIN_CHAT_ID || !m.text) continue;
+
+          const raw = m.text.trim();
+          const parts = raw.split(/\s+/);
+          const cmd = parts[0].toLowerCase().split("@")[0];
+
+          if (cmd === "/start" || cmd === "/help") {
+            await tgSend(BOT_CHAT, `💬 <b>BOT LIVE CHAT</b>\nBalas chat user dengan:\n<code>/balas USR-123456 pesan...</code>\natau langsung <b>Reply</b> notifikasi chat user.`);
+          } else if (cmd === "/balas" && parts[1]) {
+            const uid = parts[1];
+            const txt = raw.replace(/^\/balas\s+\S+\s*/i, "").trim();
+            if (txt) await saveAdminChatReply(uid, txt);
+          } else if (m.reply_to_message && m.reply_to_message.text && !raw.startsWith("/")) {
+            const match = m.reply_to_message.text.match(/USR-\d+/);
+            if (match) await saveAdminChatReply(match[0], raw);
+          }
+        }
+        await fbPut("botOffset/chat", maxId);
+      } catch (e) {}
     }
 
-    async function syncAllData(manual = false) {
-      if (isSyncing) return;
-      isSyncing = true;
-      try {
-        await Promise.all([processMainBotCommands(), processChatBotCommands()]);
+    async function saveAdminChatReply(uid, text) {
+      const target = await fbGet(`users/${uid}`);
+      if (!target) return tgSend(BOT_CHAT, `⚠️ User <code>${uid}</code> tidak ditemukan.`);
+      const msgId = "MSG-" + Date.now();
+      await fbPatch(`users/${uid}/chats`, {
+        [msgId]: {
+          sender: "support",
+          text,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          ts: Date.now()
+        }
+      });
+      await tgSend(BOT_CHAT, `✅ Balasan terkirim ke <b>${esc(target.name)}</b> (<code>${uid}</code>).`);
+    }
 
-        const cfg = await dbGet("marketConfig");
+    // ============ SYNC DATA ATOMIK ============
+    async function syncAll(manual = false) {
+      if (syncing) return;
+      syncing = true;
+      try {
+        await Promise.all([pollMainBot(), pollChatBot()]);
+
+        const cfg = await fbGet("marketConfig");
         if (cfg) {
           storeOpen = cfg.storeOpen !== false;
-          markets[0].active = cfg.market1 !== false;
-          markets[1].active = cfg.market2 !== false;
+          m1Open = cfg.market1 !== false;
+          m2Open = cfg.market2 !== false;
         }
 
-        const uid = localStorage.getItem(SESSION_KEY);
+        const uid = localStorage.getItem(SESS_KEY);
         if (uid) {
-          const freshUser = await dbGet(`users/${uid}`);
-          if (freshUser) {
-            freshUser.deposits = Array.isArray(freshUser.deposits) ? freshUser.deposits : Object.values(freshUser.deposits || {});
-            freshUser.withdrawals = Array.isArray(freshUser.withdrawals) ? freshUser.withdrawals : Object.values(freshUser.withdrawals || {});
-            freshUser.chats = Array.isArray(freshUser.chats) ? freshUser.chats : Object.values(freshUser.chats || {});
-            currentUser = freshUser;
-            let changed = false;
+          const fresh = await fbGet(`users/${uid}`);
+          if (fresh) {
+            user = fresh;
+            user.deposits = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
+            user.withdrawals = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
 
-            if (currentUser.activeRequest && currentUser.activeRequest.id) {
-              const assignedData = await dbGet(`emailLists/${currentUser.activeRequest.id}`);
-              if (assignedData) {
-                if (assignedData.rejected) {
-                  currentUser.activeRequest.rejected = true;
-                  changed = true;
-                } else {
-                  const rawItems = Array.isArray(assignedData) ? assignedData : (assignedData.items || []);
-                  if (rawItems.length > 0) {
-                    const normalized = rawItems.map(normalizeAssignedEntry);
-                    if (JSON.stringify(currentUser.activeRequest.items) !== JSON.stringify(normalized)) {
-                      currentUser.activeRequest.items = normalized;
-                      currentUser.activeRequest.passwordRule = assignedData.passwordRule || "";
-                      currentUser.activeRequest.rejected = false;
-                      changed = true;
-                    }
+            // Sync list email Market 1
+            if (user.activeRequest && user.activeRequest.id) {
+              const listData = await fbGet(`emailLists/${user.activeRequest.id}`);
+              if (listData) {
+                if (listData.rejected && !user.activeRequest.rejected) {
+                  user.activeRequest.rejected = true;
+                  await fbPatch(`users/${uid}/activeRequest`, { rejected: true });
+                } else if (Array.isArray(listData.items) && listData.items.length > 0) {
+                  const norm = listData.items.map(parseItem);
+                  if (JSON.stringify(user.activeRequest.items) !== JSON.stringify(norm)) {
+                    user.activeRequest.items = norm;
+                    user.activeRequest.passwordRule = listData.passwordRule || "";
+                    user.activeRequest.rejected = false;
+                    await fbPut(`users/${uid}/activeRequest`, user.activeRequest);
                   }
                 }
               }
             }
 
-            const depStatuses = await dbGet("depositStatus");
-            if (depStatuses && currentUser.deposits.length > 0) {
-              currentUser.deposits.forEach(dep => {
-                const st = depStatuses[dep.id];
-                if (st && st !== dep.status) {
-                  if (st === "accepted" && dep.status !== "accepted") {
-                    currentUser.balance = Number(currentUser.balance || 0) + (dep.count * RATE_PER_GMAIL);
+            // Sync status deposit & saldo
+            const depSt = await fbGet("depositStatus");
+            if (depSt && user.deposits.length) {
+              let depChanged = false;
+              let newBal = Number(user.balance || 0);
+              user.deposits.forEach(d => {
+                const st = depSt[d.id];
+                if (st && st !== d.status) {
+                  if (st === "accepted" && d.status !== "accepted") {
+                    newBal += Number(d.count || 0) * RATE;
                   }
-                  dep.status = st;
-                  changed = true;
+                  d.status = st;
+                  depChanged = true;
                 }
               });
+              if (depChanged) {
+                user.balance = newBal;
+                await fbPatch(`users/${uid}`, { balance: newBal, deposits: user.deposits });
+              }
             }
 
-            const wdStatuses = await dbGet("withdrawStatus");
-            if (wdStatuses && currentUser.withdrawals.length > 0) {
-              currentUser.withdrawals.forEach(wd => {
-                const st = wdStatuses[wd.id];
-                if (st && st !== wd.status) {
-                  if (st === "rejected" && wd.status !== "rejected") {
-                    currentUser.balance = Number(currentUser.balance || 0) + Number(wd.amount || 0);
+            // Sync status withdraw
+            const wdSt = await fbGet("withdrawStatus");
+            if (wdSt && user.withdrawals.length) {
+              let wdChanged = false;
+              let newBal = Number(user.balance || 0);
+              user.withdrawals.forEach(w => {
+                const st = wdSt[w.id];
+                if (st && st !== w.status) {
+                  if (st === "rejected" && w.status !== "rejected") {
+                    newBal += Number(w.amount || 0);
                   }
-                  wd.status = st;
-                  changed = true;
+                  w.status = st;
+                  wdChanged = true;
                 }
               });
-            }
-
-            if (changed) {
-              await saveCurrentUser();
+              if (wdChanged) {
+                user.balance = newBal;
+                await fbPatch(`users/${uid}`, { balance: newBal, withdrawals: user.withdrawals });
+              }
             }
           }
         }
-
-        renderAll();
-        if (manual) showToast("Status diperbarui", "success");
-      } catch (err) {
-        renderAll();
-        if (manual) showToast("Gagal memuat pembaruan", "error");
+        render();
+        if (manual) toast("Data diperbarui");
+      } catch (e) {
+        render();
+        if (manual) toast("Koneksi gagal");
       } finally {
-        isSyncing = false;
+        syncing = false;
       }
     }
 
-    function switchAuthMode(mode) {
-      const loginForm = document.getElementById("login-form");
-      const regForm = document.getElementById("register-form");
-      const btnLogin = document.getElementById("tab-btn-login");
-      const btnReg = document.getElementById("tab-btn-register");
-
-      if (mode === "login") {
-        loginForm.classList.remove("hidden");
-        regForm.classList.add("hidden");
-        btnLogin.className = "h-10 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/20";
-        btnReg.className = "h-10 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
-      } else {
-        loginForm.classList.add("hidden");
-        regForm.classList.remove("hidden");
-        btnReg.className = "h-10 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/20";
-        btnLogin.className = "h-10 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
-      }
+    // ============ AUTH ============
+    function setAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", isLogin);
+      document.getElementById("tab-login-btn").className = isLogin ? "btn-primary" : "btn-secondary";
+      document.getElementById("tab-login-btn").style.background = isLogin ? "" : "transparent";
+      document.getElementById("tab-reg-btn").className = !isLogin ? "btn-primary" : "btn-secondary";
+      document.getElementById("tab-reg-btn").style.background = !isLogin ? "" : "transparent";
     }
 
-    function togglePass(inputId) {
-      const el = document.getElementById(inputId);
-      el.type = el.type === "password" ? "text" : "password";
-    }
-
-    async function handleRegister(e) {
+    async function doRegister(e) {
       e.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
-      const contact = document.getElementById("reg-contact").value.trim();
-      const password = document.getElementById("reg-password").value;
-      const confirm = document.getElementById("reg-confirm").value;
-
-      if (password !== confirm) {
-        return showToast("Passwords do not match!", "error");
-      }
-
-      const btn = document.getElementById("reg-submit-btn");
+      const contact = document.getElementById("reg-id").value.trim();
+      const pass = document.getElementById("reg-pass").value;
+      const btn = document.getElementById("btn-register");
       btn.disabled = true;
-      btn.textContent = "Creating Account...";
+      btn.textContent = "Membuat Akun...";
 
       try {
         const isEmail = contact.includes("@");
         const email = isEmail ? contact.toLowerCase() : "";
         const phone = !isEmail ? contact.replace(/\s+/g, "") : "";
+        const allUsers = Object.values((await fbGet("users")) || {});
 
-        const usersObj = (await dbGet("users")) || {};
-        const usersList = Object.values(usersObj);
-
-        const exists = usersList.some(u =>
-          (email && u.email === email) || (phone && u.phone === phone)
-        );
-        if (exists) {
-          btn.disabled = false;
-          btn.textContent = "Create Account";
-          return showToast("Phone number or email is already registered.", "error");
+        if (allUsers.some(u => (email && u.email === email) || (phone && u.phone === phone))) {
+          toast("Email atau nomor HP sudah terdaftar");
+          return;
         }
 
         const newUser = {
@@ -1061,672 +888,453 @@
           name,
           email,
           phone,
-          password,
+          password: pass,
           balance: 0,
           payout: { method: "DANA", number: "", holder: "" },
           activeRequest: null,
           deposits: [],
           withdrawals: [],
-          chats: [],
-          createdAt: new Date().toISOString()
+          chats: {}
         };
-
-        await dbPut(`users/${newUser.id}`, newUser);
-        localStorage.setItem(SESSION_KEY, newUser.id);
-        currentUser = newUser;
-
-        showToast("Welcome, " + name, "success");
-        initApp();
+        await fbPut(`users/${newUser.id}`, newUser);
+        localStorage.setItem(SESS_KEY, newUser.id);
+        user = newUser;
+        toast("Akun berhasil dibuat!");
+        boot();
       } catch (err) {
-        showToast("Registration failed. Please try again.", "error");
+        toast("Gagal mendaftar, cek koneksi internet");
       } finally {
         btn.disabled = false;
         btn.textContent = "Create Account";
       }
     }
 
-    async function handleLogin(e) {
+    async function doLogin(e) {
       e.preventDefault();
-      const contact = document.getElementById("login-contact").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
-
-      const btn = document.getElementById("login-submit-btn");
+      const contact = document.getElementById("login-id").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+      const btn = document.getElementById("btn-login");
       btn.disabled = true;
-      btn.textContent = "Signing In...";
+      btn.textContent = "Masuk...";
 
       try {
-        const usersObj = (await dbGet("users")) || {};
-        const usersList = Object.values(usersObj);
-
-        const matched = usersList.find(u =>
-          (u.email === contact || u.phone === contact.replace(/\s+/g, "")) &&
-          u.password === password
-        );
-
-        if (!matched) {
-          btn.disabled = false;
-          btn.textContent = "Sign In";
-          return showToast("Invalid phone/email or password.", "error");
+        const allUsers = Object.values((await fbGet("users")) || {});
+        const found = allUsers.find(u => (u.email === contact || u.phone === contact.replace(/\s+/g, "")) && u.password === pass);
+        if (!found) {
+          toast("Akun atau password salah");
+          return;
         }
-
-        matched.deposits = Array.isArray(matched.deposits) ? matched.deposits : Object.values(matched.deposits || {});
-        matched.withdrawals = Array.isArray(matched.withdrawals) ? matched.withdrawals : Object.values(matched.withdrawals || {});
-        matched.chats = Array.isArray(matched.chats) ? matched.chats : Object.values(matched.chats || {});
-
-        localStorage.setItem(SESSION_KEY, matched.id);
-        currentUser = matched;
-
-        showToast("Signed in as " + matched.name, "success");
-        initApp();
+        localStorage.setItem(SESS_KEY, found.id);
+        user = found;
+        toast("Selamat datang, " + found.name);
+        boot();
       } catch (err) {
-        showToast("Sign in failed. Check your connection.", "error");
+        toast("Gagal masuk, cek koneksi internet");
       } finally {
         btn.disabled = false;
         btn.textContent = "Sign In";
       }
     }
 
-    function logoutUser() {
-      localStorage.removeItem(SESSION_KEY);
-      currentUser = null;
+    function doLogout() {
+      localStorage.removeItem(SESS_KEY);
+      user = null;
       document.getElementById("app-view").classList.add("hidden");
       document.getElementById("auth-view").classList.remove("hidden");
-      showToast("Signed out", "info");
     }
 
-    function switchTab(tabName) {
+    // ============ NAVIGATION & RENDER ============
+    function goTab(tab) {
       ["home", "sell", "withdraw", "chat", "profile"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
       });
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        const active = btn.dataset.nav === tabName;
-        btn.className = active
-          ? "nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-blue-600 text-white transition"
-          : "nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white transition";
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
       });
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      renderAll();
-      syncAllData(false);
+      window.scrollTo(0, 0);
+      render();
+      syncAll(false);
     }
 
-    function renderAll() {
-      const user = currentUser;
+    function render() {
       if (!user) return;
+      document.getElementById("hdr-user").textContent = user.name;
 
-      const closedBanner = document.getElementById("market-closed-banner");
-      const headerBadge = document.getElementById("header-store-badge");
-      const heroPill = document.getElementById("hero-status-pill");
-      const chatSub = document.getElementById("chat-status-sub");
-
+      // Store status
+      const badge = document.getElementById("badge-store");
+      const pill = document.getElementById("hero-pill");
+      const closed = document.getElementById("closed-banner");
       if (storeOpen) {
-        closedBanner.classList.add("hidden");
-        headerBadge.textContent = "OPEN";
-        headerBadge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-        heroPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Market Open`;
-        chatSub.textContent = "Online • Siap membantu kendala kamu";
-        chatSub.className = "text-[11px] text-emerald-400";
+        badge.textContent = "OPEN";
+        badge.className = "badge b-green";
+        pill.textContent = "Market Open";
+        closed.classList.add("hidden");
       } else {
-        closedBanner.classList.remove("hidden");
-        headerBadge.textContent = "CLOSED";
-        headerBadge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30";
-        heroPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-300"></span> Market Closed`;
-        chatSub.textContent = "Sedang Offline • Pesan tetap tersimpan & dibalas saat online";
-        chatSub.className = "text-[11px] text-amber-400";
+        badge.textContent = "CLOSED";
+        badge.className = "badge b-red";
+        pill.textContent = "Market Closed";
+        closed.classList.remove("hidden");
       }
 
-      document.getElementById("header-username").textContent = user.name;
-      document.getElementById("profile-avatar").textContent = user.name.charAt(0).toUpperCase();
-      document.getElementById("profile-display-name").textContent = user.name;
-      document.getElementById("profile-display-contact").textContent = [user.email, user.phone].filter(Boolean).join(" • ") || "-";
-      document.getElementById("prof-name").value = user.name;
+      // Stats
+      const deps = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
+      let p = 0, c = 0, a = 0, r = 0;
+      deps.forEach(d => {
+        const cnt = Number(d.count || 0);
+        if (d.status === "pending") p += cnt;
+        else if (d.status === "checked") c += cnt;
+        else if (d.status === "accepted") a += cnt;
+        else if (d.status === "rejected") r += cnt;
+      });
+
+      document.getElementById("val-balance").textContent = idr(user.balance);
+      document.getElementById("wd-balance").textContent = idr(user.balance);
+      document.getElementById("val-accepted").textContent = a;
+      document.getElementById("val-earnings").textContent = idr(a * RATE);
+      document.getElementById("val-batches").textContent = deps.length + " batch";
+      document.getElementById("cnt-pending").textContent = p;
+      document.getElementById("cnt-checked").textContent = c;
+      document.getElementById("cnt-accepted").textContent = a;
+      document.getElementById("cnt-rejected").textContent = r;
+
+      // Markets
+      const mList = [
+        { id: "market1", title: "Market 1 — Email Ditentukan", sub: "Request kuota, alamat & password disiapkan", on: storeOpen && m1Open },
+        { id: "market2", title: "Market 2 — Email Bebas", sub: "Buat Gmail bebas & langsung setor", on: storeOpen && m2Open }
+      ];
+
+      document.getElementById("home-markets").innerHTML = mList.map(m => `
+        <div class="sub-box row" style="margin-bottom: 8px;">
+          <div>
+            <div class="text-xs" style="font-weight:700;">${m.title}</div>
+            <div class="text-2xs muted">${m.sub}</div>
+          </div>
+          <span class="badge ${m.on ? "b-green" : "b-red"}">${m.on ? "ON" : "OFF"}</span>
+        </div>
+      `).join("");
+
+      if (activeMarket === "market1" && !m1Open && m2Open) activeMarket = "market2";
+      if (activeMarket === "market2" && !m2Open && m1Open) activeMarket = "market1";
+
+      document.getElementById("sell-markets").innerHTML = mList.map(m => `
+        <button type="button" class="market-btn ${activeMarket === m.id && m.on ? "selected" : ""}" ${!m.on ? "disabled" : ""} onclick="pickMarket('${m.id}')">
+          <div>
+            <div class="text-xs" style="font-weight:700;">${m.title}</div>
+            <div class="text-2xs muted">${m.sub}</div>
+          </div>
+          <span class="badge ${m.on ? "b-green" : "b-red"}">${m.on ? "ON" : "OFF"}</span>
+        </button>
+      `).join("");
+
+      const isM1 = activeMarket === "market1";
+      document.getElementById("m1-section").classList.toggle("hidden", !isM1);
+      document.getElementById("m2-section").classList.toggle("hidden", isM1);
+      document.getElementById("dep-title").textContent = isM1 ? "3. Setor Akun Gmail (Market 1)" : "Setor Akun Gmail Bebas (Market 2)";
+
+      // Assigned List
+      const req = user.activeRequest;
+      const items = req && Array.isArray(req.items) ? req.items : [];
+      const reqLbl = document.getElementById("req-status-lbl");
+      const reqAct = document.getElementById("req-actions");
+      const ruleBox = document.getElementById("pass-rule-box");
+      const ruleVal = document.getElementById("pass-rule-val");
+      const assBox = document.getElementById("assigned-box");
+
+      if (!req) {
+        reqLbl.textContent = "Belum ada request";
+        reqAct.classList.add("hidden");
+        ruleBox.classList.add("hidden");
+        assBox.innerHTML = `<span class="text-xs muted">Ajukan jumlah di atas untuk mendapatkan list Gmail.</span>`;
+      } else if (req.rejected) {
+        reqLbl.textContent = `${req.id} • Ditolak`;
+        reqAct.classList.add("hidden");
+        ruleBox.classList.add("hidden");
+        assBox.innerHTML = `<span class="text-xs" style="color:#f87171;font-weight:700;">Request ditolak admin. Silakan request ulang.</span>`;
+      } else if (!items.length) {
+        reqLbl.textContent = `${req.id} • ${req.qty} akun`;
+        reqAct.classList.add("hidden");
+        ruleBox.classList.add("hidden");
+        assBox.innerHTML = `<span class="badge b-amber" style="margin-bottom:6px;">MENUNGGU LIST ADMIN</span><div class="text-xs">Request <strong>${req.qty} akun</strong> sedang diproses.</div>`;
+      } else {
+        reqLbl.textContent = `${req.id} • ${items.length} akun siap`;
+        reqAct.classList.remove("hidden");
+        ruleBox.classList.remove("hidden");
+        ruleVal.textContent = req.passwordRule || "Gunakan password sesuai daftar di bawah.";
+        assBox.innerHTML = items.map((it, idx) => `
+          <div style="padding: 8px 0; border-bottom: 1px solid var(--border);">
+            <div class="row" style="margin-bottom: 4px;">
+              <span class="mono text-xs" style="color:#93c5fd; word-break:break-all;">${idx + 1}. ${esc(it.email)}</span>
+              <button type="button" class="btn-secondary btn-sm" onclick="copyOne('${esc(it.email)}')">Copy Email</button>
+            </div>
+            ${it.pass ? `
+            <div class="row">
+              <span class="mono text-xs" style="color:#34d399; font-weight:700;">Pass: ${esc(it.pass)}</span>
+              <button type="button" class="btn-secondary btn-sm" onclick="copyOne('${esc(it.pass)}')">Copy Pass</button>
+            </div>` : ""}
+          </div>
+        `).join("");
+      }
+
+      // Deposit history
+      const depEl = document.getElementById("dep-history");
+      depEl.innerHTML = !deps.length
+        ? `<div class="text-xs muted" style="text-align:center; padding:12px;">Belum ada riwayat setoran.</div>`
+        : deps.slice().reverse().map(d => {
+            const b = d.status === "accepted" ? "b-green" : d.status === "rejected" ? "b-red" : d.status === "checked" ? "b-blue" : "b-amber";
+            return `
+              <div class="sub-box row" style="margin-bottom:8px;">
+                <div>
+                  <div class="text-xs" style="font-weight:700;">${esc(d.marketName)} <span class="mono text-2xs muted">${esc(d.id)}</span></div>
+                  <div class="text-2xs muted">${d.count} akun • ${idr(d.count * RATE)}</div>
+                </div>
+                <span class="badge ${b}">${esc(d.status)}</span>
+              </div>
+            `;
+          }).join("");
+
+      // Withdraw
+      if (user.payout) {
+        document.getElementById("wd-method").value = user.payout.method || "DANA";
+        document.getElementById("wd-number").value = user.payout.number || "";
+        document.getElementById("wd-holder").value = user.payout.holder || "";
+      }
+      const wds = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
+      document.getElementById("wd-history").innerHTML = !wds.length
+        ? `<div class="text-xs muted" style="text-align:center; padding:12px;">Belum ada riwayat penarikan.</div>`
+        : wds.slice().reverse().map(w => {
+            const b = w.status === "success" ? "b-green" : w.status === "rejected" ? "b-red" : "b-amber";
+            return `
+              <div class="sub-box row" style="margin-bottom:8px;">
+                <div>
+                  <div class="text-xs" style="font-weight:700;">${idr(w.amount)} • ${esc(w.method)}</div>
+                  <div class="text-2xs muted">${esc(w.number)} (${esc(w.holder)})</div>
+                </div>
+                <span class="badge ${b}">${esc(w.status)}</span>
+              </div>
+            `;
+          }).join("");
+
+      // Chat
+      const chatObj = user.chats || {};
+      const chats = Object.values(chatObj).sort((x, y) => (x.ts || 0) - (y.ts || 0));
+      const chatEl = document.getElementById("chat-list");
+      chatEl.innerHTML = !chats.length
+        ? `<div class="text-xs muted" style="margin:auto; text-align:center;">Tulis pesan jika ada kendala request, setoran, atau penarikan.</div>`
+        : chats.map(c => `
+            <div style="display:flex; flex-direction:column; align-items:${c.sender === "user" ? "flex-end" : "flex-start"};">
+              <div class="msg ${c.sender === "user" ? "msg-user" : "msg-support"}">${esc(c.text)}</div>
+              <div class="msg-meta">${c.sender === "user" ? "Kamu" : "Support"} • ${esc(c.time || "")}</div>
+            </div>
+          `).join("");
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      // Profile
+      document.getElementById("prof-title").textContent = user.name;
+      document.getElementById("prof-subtitle").textContent = [user.email, user.phone].filter(Boolean).join(" • ") || user.id;
+      document.getElementById("prof-name").value = user.name || "";
       document.getElementById("prof-email").value = user.email || "";
       document.getElementById("prof-phone").value = user.phone || "";
-
-      const deposits = user.deposits || [];
-      let pendingCount = 0, checkedCount = 0, acceptedCount = 0, rejectedCount = 0;
-
-      deposits.forEach(d => {
-        if (d.status === "pending") pendingCount += d.count;
-        else if (d.status === "checked") checkedCount += d.count;
-        else if (d.status === "accepted") acceptedCount += d.count;
-        else if (d.status === "rejected") rejectedCount += d.count;
-      });
-
-      const totalEarnings = acceptedCount * RATE_PER_GMAIL;
-
-      document.getElementById("home-balance").textContent = formatIDR(user.balance);
-      document.getElementById("wd-balance-display").textContent = formatIDR(user.balance);
-      document.getElementById("stat-accepted-count").textContent = acceptedCount;
-      document.getElementById("stat-total-earnings").textContent = formatIDR(totalEarnings);
-      document.getElementById("stat-total-submissions").textContent = deposits.length + " batches";
-
-      document.getElementById("count-pending").textContent = pendingCount;
-      document.getElementById("count-checked").textContent = checkedCount;
-      document.getElementById("count-accepted").textContent = acceptedCount;
-      document.getElementById("count-rejected").textContent = rejectedCount;
-
-      const homeMarketsEl = document.getElementById("home-markets-list");
-      homeMarketsEl.innerHTML = markets.map(m => {
-        const isOn = storeOpen && m.active;
-        return `
-          <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-slate-200 truncate">${escapeHTML(m.name)}</p>
-              <p class="text-[11px] text-slate-400 truncate">${escapeHTML(m.desc)}</p>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isOn ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" : "bg-rose-500/15 text-rose-400 border border-rose-500/30"}">
-              ${isOn ? "ON" : "OFF"}
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const firstActive = markets.find(m => m.active);
-      if (firstActive && !markets.find(m => m.id === selectedMarketId && m.active)) {
-        selectedMarketId = firstActive.id;
-      }
-
-      const sellMarketsEl = document.getElementById("sell-markets-selector");
-      sellMarketsEl.innerHTML = markets.map(m => {
-        const isOn = storeOpen && m.active;
-        const isSelected = m.id === selectedMarketId && isOn;
-        return `
-          <button type="button" ${!isOn ? "disabled" : ""} onclick="selectMarket('${m.id}')"
-            class="w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
-              !isOn
-                ? "bg-[#070C16]/50 border-slate-800/50 opacity-45 cursor-not-allowed"
-                : isSelected
-                  ? "bg-blue-600/20 border-blue-500 text-white"
-                  : "bg-[#070C16] border-slate-800 text-slate-300 hover:border-slate-700"
-            }">
-            <div class="min-w-0">
-              <span class="text-xs font-bold block truncate">${escapeHTML(m.name)}</span>
-              <span class="text-[11px] text-slate-400 block truncate">${escapeHTML(m.desc)}</span>
-            </div>
-            <span class="text-[10px] font-bold shrink-0 ${isOn ? "text-emerald-400" : "text-rose-400"}">${isOn ? "ON" : "OFF"}</span>
-          </button>
-        `;
-      }).join("");
-
-      const m1Wrap = document.getElementById("market1-workflow");
-      const m2Info = document.getElementById("market2-info");
-      const depTitle = document.getElementById("deposit-form-title");
-
-      if (selectedMarketId === "market1") {
-        m1Wrap.classList.remove("hidden");
-        m2Info.classList.add("hidden");
-        depTitle.textContent = "3. Setor Akun Gmail (Market 1)";
-      } else {
-        m1Wrap.classList.add("hidden");
-        m2Info.classList.remove("hidden");
-        depTitle.textContent = "Setor Akun Gmail Bebas (Market 2)";
-      }
-
-      const assignedBox = document.getElementById("assigned-emails-box");
-      const reqLabel = document.getElementById("assigned-req-label");
-      const copyAllBtn = document.getElementById("copy-all-btn");
-      const fillDepBtn = document.getElementById("fill-deposit-btn");
-      const ruleBanner = document.getElementById("password-rule-banner");
-      const ruleText = document.getElementById("password-rule-text");
-
-      const items = user.activeRequest && Array.isArray(user.activeRequest.items)
-        ? user.activeRequest.items
-        : [];
-
-      if (!user.activeRequest) {
-        reqLabel.textContent = "Belum ada request aktif";
-        copyAllBtn.classList.add("hidden");
-        fillDepBtn.classList.add("hidden");
-        ruleBanner.classList.add("hidden");
-        assignedBox.innerHTML = `<p class="text-xs text-slate-400">Ajukan request di atas. Daftar Gmail & password target akan otomatis muncul di sini.</p>`;
-      } else if (user.activeRequest.rejected) {
-        reqLabel.textContent = `${user.activeRequest.id} • Ditolak`;
-        copyAllBtn.classList.add("hidden");
-        fillDepBtn.classList.add("hidden");
-        ruleBanner.classList.add("hidden");
-        assignedBox.innerHTML = `<p class="text-xs text-rose-400 font-semibold">Request ditolak. Silakan ajukan request baru.</p>`;
-      } else if (items.length === 0) {
-        reqLabel.textContent = `${user.activeRequest.id} • ${user.activeRequest.qty} akun`;
-        copyAllBtn.classList.add("hidden");
-        fillDepBtn.classList.add("hidden");
-        ruleBanner.classList.add("hidden");
-        assignedBox.innerHTML = `
-          <div class="py-2 space-y-1.5">
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">MENUNGGU DAFTAR EMAIL</span>
-            <p class="text-xs text-slate-300">Request <strong>${user.activeRequest.qty} akun</strong> sedang diproses.</p>
-          </div>
-        `;
-      } else {
-        reqLabel.textContent = `${user.activeRequest.id} • ${items.length} akun siap`;
-        copyAllBtn.classList.remove("hidden");
-        fillDepBtn.classList.remove("hidden");
-
-        const uniquePasses = [...new Set(items.map(i => i.pass).filter(Boolean))];
-        const effectiveRule = user.activeRequest.passwordRule
-          || (uniquePasses.length === 1
-            ? `Semua akun WAJIB memakai password: ${uniquePasses[0]}`
-            : "Setiap akun WAJIB dibuat memakai password sesuai daftar di bawah.");
-
-        ruleBanner.classList.remove("hidden");
-        ruleText.textContent = effectiveRule;
-
-        assignedBox.innerHTML = `<div class="space-y-2 text-left">` + items.map((item, idx) => `
-          <div class="p-2.5 rounded-xl bg-[#0D1525] border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase text-slate-500 block">Email #${idx + 1}</span>
-                <code class="text-xs text-blue-200 font-semibold break-all">${escapeHTML(item.email)}</code>
-              </div>
-              <button type="button" onclick="copyText('${escapeHTML(item.email)}')" class="px-2.5 py-1 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 text-[10px] font-bold hover:bg-blue-600 hover:text-white shrink-0 transition">
-                Copy Email
-              </button>
-            </div>
-            ${item.pass ? `
-              <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-[10px] font-bold uppercase text-slate-500 block">Password Wajib</span>
-                  <code class="text-xs text-emerald-300 font-bold break-all">${escapeHTML(item.pass)}</code>
-                </div>
-                <button type="button" onclick="copyText('${escapeHTML(item.pass)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold hover:bg-emerald-600 hover:text-white shrink-0 transition">
-                  Copy Pass
-                </button>
-              </div>
-            ` : ""}
-          </div>
-        `).join("") + `</div>`;
-      }
-
-      const depListEl = document.getElementById("deposit-history-list");
-      if (deposits.length === 0) {
-        depListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat setoran Gmail.</p>`;
-      } else {
-        depListEl.innerHTML = deposits.slice().reverse().map(d => {
-          const badgeMap = {
-            pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-            checked: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-            accepted: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-            rejected: "bg-rose-500/15 text-rose-300 border-rose-500/30"
-          };
-          const cls = badgeMap[d.status] || badgeMap.pending;
-          return `
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center justify-between">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-white">${escapeHTML(d.marketName)}</span>
-                  <span class="text-[10px] text-slate-500 font-mono">${escapeHTML(d.id)}</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${d.count} accounts • ${formatIDR(d.count * RATE_PER_GMAIL)}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${cls}">${escapeHTML(d.status)}</span>
-            </div>
-          `;
-        }).join("");
-      }
-
-      if (user.payout) {
-        document.getElementById("payout-method").value = user.payout.method || "DANA";
-        document.getElementById("payout-number").value = user.payout.number || "";
-        document.getElementById("payout-holder").value = user.payout.holder || "";
-      }
-
-      const wdListEl = document.getElementById("withdraw-history-list");
-      const withdrawals = user.withdrawals || [];
-      if (withdrawals.length === 0) {
-        wdListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat penarikan.</p>`;
-      } else {
-        wdListEl.innerHTML = withdrawals.slice().reverse().map(w => {
-          const badgeMap = {
-            pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-            success: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-            rejected: "bg-rose-500/15 text-rose-300 border-rose-500/30"
-          };
-          const cls = badgeMap[w.status] || badgeMap.pending;
-          return `
-            <div class="rounded-xl bg-[#070C16] border border-slate-800/80 p-3 flex items-center justify-between">
-              <div>
-                <p class="text-xs font-bold text-white tabular-nums">${formatIDR(w.amount)} • ${escapeHTML(w.method)}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${escapeHTML(w.number)} (${escapeHTML(w.holder)})</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${cls}">${escapeHTML(w.status)}</span>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const chatBox = document.getElementById("chat-messages-box");
-      const chats = user.chats || [];
-      if (chats.length === 0) {
-        chatBox.innerHTML = `<div class="text-center text-xs text-slate-500 my-auto">Tulis pesan di bawah jika mengalami kendala request, setoran, atau penarikan dana.</div>`;
-      } else {
-        chatBox.innerHTML = chats.map(c => {
-          const isMe = c.sender === "user";
-          return `
-            <div class="flex flex-col ${isMe ? "items-end" : "items-start"}">
-              <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
-                isMe
-                  ? "bg-blue-600 text-white rounded-br-sm"
-                  : "bg-[#070C16] border border-slate-800 text-slate-200 rounded-bl-sm"
-              }">
-                ${escapeHTML(c.text)}
-              </div>
-              <span class="text-[10px] text-slate-500 mt-1 px-1">${isMe ? "Kamu" : "Support"} • ${escapeHTML(c.time || "")}</span>
-            </div>
-          `;
-        }).join("");
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
     }
 
-    function selectMarket(id) {
-      selectedMarketId = id;
-      renderAll();
+    // ============ ACTIONS ============
+    function pickMarket(id) { activeMarket = id; render(); }
+    function changeQty(d) {
+      const el = document.getElementById("req-qty");
+      el.value = Math.min(100, Math.max(1, (parseInt(el.value || "1", 10) + d)));
+      updateEst();
+    }
+    function setQty(v) { document.getElementById("req-qty").value = v; updateEst(); }
+    function updateEst() {
+      const q = Math.max(1, parseInt(document.getElementById("req-qty").value || "1", 10));
+      document.getElementById("est-text").textContent = idr(q * RATE);
     }
 
-    function adjustQty(delta) {
-      const inp = document.getElementById("req-qty");
-      let val = parseInt(inp.value || "1", 10) + delta;
-      if (val < 1) val = 1;
-      if (val > 100) val = 100;
-      inp.value = val;
-      updateEstPayout();
-    }
-
-    function setQty(val) {
-      document.getElementById("req-qty").value = val;
-      updateEstPayout();
-    }
-
-    function updateEstPayout() {
-      const qty = Math.max(1, parseInt(document.getElementById("req-qty").value || "1", 10));
-      document.getElementById("est-payout-text").textContent = formatIDR(qty * RATE_PER_GMAIL);
-    }
-
-    async function submitQuotaRequest() {
-      if (!currentUser) return;
-      if (!storeOpen) {
-        return showToast("Market sedang tutup (Offline).", "error");
-      }
-
-      const market = markets.find(m => m.id === "market1");
-      if (!market || !market.active) {
-        return showToast("Market 1 sedang OFF.", "error");
-      }
-
+    async function requestQuota() {
+      if (!storeOpen || !m1Open) return toast("Market 1 sedang tutup");
       const qty = parseInt(document.getElementById("req-qty").value || "0", 10);
-      if (qty < 1) {
-        return showToast("Masukkan jumlah yang valid.", "error");
-      }
+      if (qty < 1) return toast("Masukkan jumlah valid");
 
       const reqId = "REQ-" + Date.now().toString().slice(-6);
-      currentUser.activeRequest = {
-        id: reqId,
-        marketId: "market1",
-        marketName: "Market 1 (Email Ditentukan)",
-        qty,
-        items: [],
-        passwordRule: "",
-        rejected: false,
-        createdAt: new Date().toISOString()
-      };
+      user.activeRequest = { id: reqId, qty, items: [], passwordRule: "", rejected: false };
+      await fbPut(`users/${user.id}/activeRequest`, user.activeRequest);
+      render();
 
-      await saveCurrentUser();
-      renderAll();
-
-      await sendMainBotText(
+      await tgSend(BOT_MAIN,
         `📥 <b>REQUEST KUOTA MARKET 1</b>\n` +
-        `━━━━━━━━━━━━━━━━━━\n` +
-        `🆔 <b>ID:</b> <code>${reqId}</code>\n` +
-        `👤 <b>User:</b> ${escapeHTML(currentUser.name)} (<code>${currentUser.id}</code>)\n` +
-        `📧 <b>Email:</b> ${escapeHTML(currentUser.email || "-")}\n` +
-        `📱 <b>Phone:</b> ${escapeHTML(currentUser.phone || "-")}\n` +
-        `🔢 <b>Jumlah:</b> ${qty} akun (${formatIDR(qty * RATE_PER_GMAIL)})\n\n` +
-        `✍️ <b>Cara Kirim List:</b>\n` +
-        `<code>/kirim ${reqId}\nemail1@gmail.com/password\nemail2@gmail.com/password</code>\n` +
-        `❌ Tolak: <code>/tolak ${reqId}</code>`
+        `ID: <code>${reqId}</code>\n` +
+        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
+        `Jumlah: <b>${qty} akun</b> (${idr(qty * RATE)})\n\n` +
+        `Balas dengan:\n<code>/kirim ${reqId}\nemail1@gmail.com/password</code>`
       );
-
-      showToast("Request daftar email terkirim!", "success");
+      toast("Request kuota terkirim!");
     }
 
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt);
-      showToast("Tersalin: " + txt, "success");
+    function copyOne(t) { navigator.clipboard.writeText(t); toast("Tersalin: " + t); }
+    function copyAll() {
+      const items = (user.activeRequest && user.activeRequest.items) || [];
+      if (!items.length) return;
+      navigator.clipboard.writeText(items.map(i => i.pass ? `${i.email}/${i.pass}` : i.email).join("\n"));
+      toast("Semua akun tersalin!");
+    }
+    function fillDeposit() {
+      const items = (user.activeRequest && user.activeRequest.items) || [];
+      if (!items.length) return;
+      const box = document.getElementById("dep-input");
+      box.value = items.map(i => i.pass ? `${i.email}/${i.pass}` : i.email).join("\n");
+      countDepLines();
+      box.scrollIntoView({ behavior: "smooth" });
+      toast("Diisi ke form setoran!");
     }
 
-    function copyAllAssigned() {
-      const items = currentUser && currentUser.activeRequest && currentUser.activeRequest.items;
-      if (!items || !items.length) return;
-      const formatted = items.map(i => (i.pass ? `${i.email}/${i.pass}` : i.email)).join("\n");
-      navigator.clipboard.writeText(formatted);
-      showToast("Semua akun tersalin!", "success");
+    function countDepLines() {
+      const n = document.getElementById("dep-input").value.split("\n").map(x => x.trim()).filter(Boolean).length;
+      document.getElementById("dep-count").textContent = n + " akun";
     }
 
-    function fillAssignedToDeposit() {
-      const items = currentUser && currentUser.activeRequest && currentUser.activeRequest.items;
-      if (!items || !items.length) return;
-      const formatted = items.map(i => (i.pass ? `${i.email}/${i.pass}` : i.email)).join("\n");
-      const box = document.getElementById("deposit-accounts-input");
-      box.value = formatted;
-      updateDepositCounter();
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
-      showToast("Dimasukkan ke form setoran!", "success");
-    }
+    async function submitDeposit() {
+      if (!storeOpen) return toast("Market sedang tutup");
+      if (activeMarket === "market1" && !m1Open) return toast("Market 1 sedang OFF");
+      if (activeMarket === "market2" && !m2Open) return toast("Market 2 sedang OFF");
 
-    function updateDepositCounter() {
-      const lines = document.getElementById("deposit-accounts-input").value
-        .split("\n")
-        .map(s => s.trim())
-        .filter(Boolean);
-      document.getElementById("deposit-line-count").textContent = `${lines.length} accounts`;
-    }
-
-    async function submitGmailDeposit() {
-      if (!currentUser) return;
-      if (!storeOpen) {
-        return showToast("Market sedang tutup (Offline).", "error");
-      }
-
-      const market = markets.find(m => m.id === selectedMarketId);
-      if (!market || !market.active) {
-        return showToast("Market yang dipilih sedang OFF.", "error");
-      }
-
-      const raw = document.getElementById("deposit-accounts-input").value.trim();
-      const lines = raw.split("\n").map(s => s.trim()).filter(Boolean);
-
-      if (lines.length === 0) {
-        return showToast("Tempel minimal 1 akun Gmail.", "error");
-      }
+      const lines = document.getElementById("dep-input").value.split("\n").map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return toast("Masukkan minimal 1 akun Gmail");
 
       const depId = "DEP-" + Date.now().toString().slice(-6);
-      const labelMarket = selectedMarketId === "market1" ? "Market 1 (Ditentukan)" : "Market 2 (Email Bebas)";
+      const mName = activeMarket === "market1" ? "Market 1" : "Market 2";
+      const deps = Array.isArray(user.deposits) ? user.deposits : Object.values(user.deposits || {});
+      deps.push({ id: depId, marketName: mName, count: lines.length, accounts: lines, status: "pending" });
+      user.deposits = deps;
 
-      currentUser.deposits.push({
-        id: depId,
-        marketName: labelMarket,
-        count: lines.length,
-        accounts: lines,
-        status: "pending",
-        createdAt: new Date().toISOString()
-      });
+      await fbPatch(`users/${user.id}`, { deposits: deps });
+      await fbPatch("depositStatus", { [depId]: "pending" });
 
-      await saveCurrentUser();
-      await dbPatch("depositStatus", { [depId]: "pending" });
+      document.getElementById("dep-input").value = "";
+      countDepLines();
+      render();
 
-      document.getElementById("deposit-accounts-input").value = "";
-      updateDepositCounter();
-      renderAll();
-
-      await sendMainBotText(
-        `📦 <b>SETORAN GMAIL MASUK</b>\n` +
-        `━━━━━━━━━━━━━━━━━━\n` +
-        `🆔 <b>ID:</b> <code>${depId}</code>\n` +
-        `👤 <b>User:</b> ${escapeHTML(currentUser.name)} (<code>${currentUser.id}</code>)\n` +
-        `🏪 <b>Market:</b> ${escapeHTML(labelMarket)}\n` +
-        `📊 <b>Jumlah:</b> ${lines.length} akun (${formatIDR(lines.length * RATE_PER_GMAIL)})\n\n` +
-        `<pre>${escapeHTML(lines.join("\n"))}</pre>\n\n` +
-        `🔍 Cek: <code>/check ${depId}</code>\n` +
-        `✅ Terima: <code>/acc ${depId}</code>\n` +
-        `❌ Tolak: <code>/reject ${depId}</code>`
+      await tgSend(BOT_MAIN,
+        `📦 <b>SETORAN GMAIL (${mName})</b>\n` +
+        `ID: <code>${depId}</code>\n` +
+        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
+        `Jumlah: <b>${lines.length} akun</b> (${idr(lines.length * RATE)})\n\n` +
+        `<pre>${esc(lines.join("\n"))}</pre>\n\n` +
+        `• <code>/check ${depId}</code>\n• <code>/acc ${depId}</code>\n• <code>/reject ${depId}</code>`
       );
-
-      showToast(`${lines.length} akun Gmail berhasil disetor!`, "success");
+      toast(`${lines.length} akun berhasil disetor!`);
     }
 
-    async function savePayoutAccount() {
-      if (!currentUser) return;
-
-      const method = document.getElementById("payout-method").value;
-      const number = document.getElementById("payout-number").value.trim();
-      const holder = document.getElementById("payout-holder").value.trim();
-
-      if (!number || !holder) {
-        return showToast("Lengkapi nomor rekening/e-wallet dan nama.", "error");
-      }
-
-      currentUser.payout = { method, number, holder };
-      await saveCurrentUser();
-      showToast("Rekening pencairan disimpan!", "success");
+    async function savePayout() {
+      const method = document.getElementById("wd-method").value;
+      const number = document.getElementById("wd-number").value.trim();
+      const holder = document.getElementById("wd-holder").value.trim();
+      if (!number || !holder) return toast("Lengkapi nomor & nama rekening");
+      user.payout = { method, number, holder };
+      await fbPut(`users/${user.id}/payout`, user.payout);
+      toast("Rekening disimpan!");
     }
 
-    function setWdAmount(amt) {
-      document.getElementById("wd-amount").value = amt;
-    }
+    function setWd(v) { document.getElementById("wd-amount").value = v; }
+    function setWdMax() { document.getElementById("wd-amount").value = user.balance || 0; }
 
-    function setWdMax() {
-      if (currentUser) document.getElementById("wd-amount").value = currentUser.balance;
-    }
-
-    async function submitWithdrawal() {
-      if (!currentUser) return;
-
-      const method = document.getElementById("payout-method").value;
-      const number = document.getElementById("payout-number").value.trim();
-      const holder = document.getElementById("payout-holder").value.trim();
+    async function submitWithdraw() {
+      const method = document.getElementById("wd-method").value;
+      const number = document.getElementById("wd-number").value.trim();
+      const holder = document.getElementById("wd-holder").value.trim();
       const amount = parseInt(document.getElementById("wd-amount").value || "0", 10);
 
-      if (!number || !holder) {
-        return showToast("Simpan tujuan pencairan terlebih dahulu.", "error");
-      }
-      if (amount < MIN_WITHDRAW) {
-        return showToast("Minimal penarikan Rp 20,000.", "error");
-      }
-      if (amount > currentUser.balance) {
-        return showToast("Saldo tidak mencukupi.", "error");
-      }
-
-      currentUser.payout = { method, number, holder };
-      currentUser.balance -= amount;
+      if (!number || !holder) return toast("Simpan tujuan pencairan dulu");
+      if (amount < MIN_WD) return toast("Minimal penarikan Rp 20,000");
+      if (amount > Number(user.balance || 0)) return toast("Saldo tidak cukup");
 
       const wdId = "WD-" + Date.now().toString().slice(-6);
-      currentUser.withdrawals.push({
-        id: wdId,
-        method,
-        number,
-        holder,
-        amount,
-        status: "pending",
-        createdAt: new Date().toISOString()
-      });
+      const wds = Array.isArray(user.withdrawals) ? user.withdrawals : Object.values(user.withdrawals || {});
+      wds.push({ id: wdId, method, number, holder, amount, status: "pending" });
+      user.withdrawals = wds;
+      user.balance = Number(user.balance || 0) - amount;
+      user.payout = { method, number, holder };
 
-      await saveCurrentUser();
-      await dbPatch("withdrawStatus", { [wdId]: "pending" });
+      await fbPatch(`users/${user.id}`, { balance: user.balance, payout: user.payout, withdrawals: wds });
+      await fbPatch("withdrawStatus", { [wdId]: "pending" });
 
       document.getElementById("wd-amount").value = "";
-      renderAll();
+      render();
 
-      await sendMainBotText(
-        `💸 <b>PENARIKAN DANA BARU</b>\n` +
-        `━━━━━━━━━━━━━━━━━━\n` +
-        `🆔 <b>ID:</b> <code>${wdId}</code>\n` +
-        `👤 <b>User:</b> ${escapeHTML(currentUser.name)} (<code>${currentUser.id}</code>)\n` +
-        `🏦 <b>Tujuan:</b> ${escapeHTML(method)}\n` +
-        `💳 <b>Nomor:</b> <code>${escapeHTML(number)}</code> (${escapeHTML(holder)})\n` +
-        `💵 <b>Nominal:</b> ${formatIDR(amount)}\n\n` +
-        `✅ Sukses: <code>/wd_ok ${wdId}</code>\n` +
-        `❌ Tolak: <code>/wd_no ${wdId}</code>`
+      await tgSend(BOT_MAIN,
+        `💸 <b>PENARIKAN DANA</b>\n` +
+        `ID: <code>${wdId}</code>\n` +
+        `User: ${esc(user.name)} (<code>${user.id}</code>)\n` +
+        `Tujuan: <b>${esc(method)}</b> - <code>${esc(number)}</code> (${esc(holder)})\n` +
+        `Nominal: <b>${idr(amount)}</b>\n\n` +
+        `• <code>/wd_ok ${wdId}</code>\n• <code>/wd_no ${wdId}</code>`
       );
-
-      showToast("Permintaan penarikan terkirim!", "success");
+      toast("Penarikan diajukan!");
     }
 
-    async function sendLiveChatMessage(e) {
+    async function sendChat(e) {
       e.preventDefault();
-      if (!currentUser) return;
-
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
+      const inp = document.getElementById("chat-msg");
+      const text = inp.value.trim();
       if (!text) return;
+      inp.value = "";
 
-      input.value = "";
-      currentUser.chats = currentUser.chats || [];
-      currentUser.chats.push({
+      const msgId = "MSG-" + Date.now();
+      const msgObj = {
         sender: "user",
         text,
-        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-      });
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+        ts: Date.now()
+      };
+      user.chats = user.chats || {};
+      user.chats[msgId] = msgObj;
+      render();
 
-      await saveCurrentUser();
-      renderAll();
-
-      await sendChatBotText(
-        `💬 <b>LIVE CHAT KENDALA</b>\n` +
-        `━━━━━━━━━━━━━━━━━━\n` +
-        `👤 <b>User:</b> ${escapeHTML(currentUser.name)}\n` +
-        `🆔 <b>User ID:</b> <code>${currentUser.id}</code>\n` +
-        `📧 <b>Kontak:</b> ${escapeHTML(currentUser.email || currentUser.phone || "-")}\n\n` +
-        `<b>Pesan:</b>\n${escapeHTML(text)}\n\n` +
-        `↩️ <b>Balas (bisa langsung Reply pesan ini atau ketik):</b>\n` +
-        `<code>/balas ${currentUser.id} Halo, kendala sudah dibantu ya.</code>`
+      await fbPatch(`users/${user.id}/chats`, { [msgId]: msgObj });
+      await tgSend(BOT_CHAT,
+        `💬 <b>LIVE CHAT BANTUAN</b>\n` +
+        `User: <b>${esc(user.name)}</b>\n` +
+        `User ID: <code>${user.id}</code>\n\n` +
+        `Pesan:\n${esc(text)}\n\n` +
+        `Balas:\n<code>/balas ${user.id} Halo, siap dibantu.</code>`
       );
     }
 
-    async function saveProfileSettings(e) {
+    async function saveProfile(e) {
       e.preventDefault();
-      if (!currentUser) return;
-
       const name = document.getElementById("prof-name").value.trim();
       const email = document.getElementById("prof-email").value.trim().toLowerCase();
       const phone = document.getElementById("prof-phone").value.trim().replace(/\s+/g, "");
-      const newPass = document.getElementById("prof-password").value;
+      const pass = document.getElementById("prof-pass").value;
 
-      if (!email && !phone) {
-        return showToast("Simpan minimal email atau nomor HP.", "error");
-      }
+      if (!email && !phone) return toast("Isi minimal email atau nomor HP");
+      const upd = { name, email, phone };
+      if (pass) upd.password = pass;
 
-      currentUser.name = name;
-      currentUser.email = email;
-      currentUser.phone = phone;
-      if (newPass) currentUser.password = newPass;
-
-      await saveCurrentUser();
-      document.getElementById("prof-password").value = "";
-      renderAll();
-      showToast("Profil diperbarui!", "success");
+      Object.assign(user, upd);
+      await fbPatch(`users/${user.id}`, upd);
+      document.getElementById("prof-pass").value = "";
+      render();
+      toast("Profil disimpan!");
     }
 
-    async function initApp() {
-      const uid = localStorage.getItem(SESSION_KEY);
+    async function boot() {
+      const uid = localStorage.getItem(SESS_KEY);
       if (!uid) {
         document.getElementById("auth-view").classList.remove("hidden");
         document.getElementById("app-view").classList.add("hidden");
         return;
       }
-
       document.getElementById("auth-view").classList.add("hidden");
       document.getElementById("app-view").classList.remove("hidden");
-      switchTab("home");
-      await syncAllData(false);
+      goTab("home");
+      await syncAll(false);
 
-      clearInterval(window._autoSyncInterval);
-      window._autoSyncInterval = setInterval(() => {
-        if (currentUser && !document.hidden) syncAllData(false);
+      clearInterval(window._loop);
+      window._loop = setInterval(() => {
+        if (user && !document.hidden) syncAll(false);
       }, 3000);
     }
 
-    window.addEventListener("DOMContentLoaded", initApp);
+    window.addEventListener("DOMContentLoaded", boot);
   </script>
 </body>
 </html>
