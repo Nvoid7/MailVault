@@ -1,1100 +1,629 @@
 /* ==========================================================================
-   MailVault - Mobile-First Dark Modern Stylesheet
+   KONFIGURASI SISTEM MAILVAULT (ISI SESUAI KREDENSIAL ANDA)
    ========================================================================== */
-:root {
-  --bg-main: #060B14;
-  --bg-card: #0D1525;
-  --bg-secondary: #132038;
-  --border-color: #1E2E4D;
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --accent-blue: #2563EB;
-  --accent-blue-light: #60A5FA;
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-danger: #EF4444;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  background-color: #03060C;
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  min-height: 100vh;
-}
-
-#app-shell {
-  max-width: 440px;
-  margin: 0 auto;
-  min-height: 100vh;
-  background-color: var(--bg-main);
-  position: relative;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
-}
-
-.hidden {
-  display: none !important;
-}
-
-/* Toast Notification */
-.toast {
-  position: fixed;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 32px);
-  max-width: 408px;
-  background-color: rgba(19, 32, 56, 0.96);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--accent-blue);
-  color: var(--text-primary);
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 600;
-  z-index: 999;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-  text-align: center;
-  animation: toastSlideIn 0.2s ease-out;
-}
-
-@keyframes toastSlideIn {
-  from { opacity: 0; transform: translate(-50%, -8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-.toast.toast-error {
-  border-color: var(--color-danger);
-  background-color: rgba(45, 14, 20, 0.96);
-  color: #FCA5A5;
-}
-
-.toast.toast-success {
-  border-color: var(--color-success);
-  background-color: rgba(12, 42, 26, 0.96);
-  color: #86EFAC;
-}
-
-/* Brand Logo */
-.brand-logo-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brand-logo {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--text-primary);
-}
-
-.brand-logo span {
-  color: var(--accent-blue-light);
-}
-
-.brand-logo.large {
-  font-size: 28px;
-  margin-bottom: 6px;
-}
-
-.auth-logo-mark {
-  display: inline-flex;
-  margin-bottom: 10px;
-  filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.4));
-}
-
-/* Authentication View */
-.auth-container {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 16px;
-}
-
-.auth-card {
-  width: 100%;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 24px 20px;
-}
-
-.auth-header {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.auth-subtitle {
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background-color: var(--bg-main);
-  padding: 4px;
-  border-radius: var(--radius-md);
-  margin-bottom: 20px;
-  border: 1px solid var(--border-color);
-}
-
-.auth-tab {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  padding: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.auth-tab.active {
-  background-color: var(--accent-blue);
-  color: #FFFFFF;
-}
-
-/* Input with Icons */
-.input-icon-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.input-prefix-icon {
-  position: absolute;
-  left: 12px;
-  color: var(--text-muted);
-  display: flex;
-  pointer-events: none;
-}
-
-.input-icon-wrap input {
-  padding-left: 36px;
-  padding-right: 38px;
-}
-
-.btn-eye {
-  position: absolute;
-  right: 10px;
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  padding: 4px;
-}
-
-/* Sticky Topbar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background-color: rgba(6, 11, 20, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.topbar-left, .topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.topbar-user {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  max-width: 95px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.status-pill {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.5px;
-}
-
-.status-open {
-  background-color: rgba(34, 197, 94, 0.16);
-  color: var(--color-success);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-}
-
-.status-closed {
-  background-color: rgba(239, 68, 68, 0.16);
-  color: var(--color-danger);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-}
-
-.btn-logout-mini {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: var(--color-danger);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Main Content Area (Mandatory padding-bottom: 98px) */
-#main-content {
-  padding: 16px 16px 98px 16px;
-}
-
-.tab-view {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* Cards & Common Components */
-.card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.card-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.live-dot-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-success);
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--color-success);
-  box-shadow: 0 0 8px var(--color-success);
-}
-
-/* Hero Balance Card */
-.hero-card {
-  background: linear-gradient(145deg, #0F1D36 0%, #0D1525 100%);
-  border: 1px solid #233B66;
-  border-radius: var(--radius-lg);
-  padding: 18px;
-}
-
-.hero-card.compact {
-  padding: 16px;
-}
-
-.hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.hero-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.hero-balance {
-  font-size: 28px;
-  font-weight: 800;
-  color: #FFFFFF;
-  letter-spacing: -0.5px;
-  margin-bottom: 6px;
-}
-
-.hero-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--accent-blue-light);
-  margin-bottom: 16px;
-}
-
-.pending-pill {
-  background-color: rgba(245, 158, 11, 0.14);
-  color: var(--color-warning);
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.hero-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-/* Badges & Pills */
-.badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-
-.badge-success {
-  background-color: rgba(34, 197, 94, 0.15);
-  color: var(--color-success);
-}
-
-.badge-warning {
-  background-color: rgba(245, 158, 11, 0.15);
-  color: var(--color-warning);
-}
-
-.badge-danger {
-  background-color: rgba(239, 68, 68, 0.15);
-  color: var(--color-danger);
-}
-
-.badge-blue {
-  background-color: rgba(37, 99, 235, 0.2);
-  color: var(--accent-blue-light);
-}
-
-.pill {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 6px;
-}
-
-.pill-on {
-  background-color: rgba(34, 197, 94, 0.18);
-  color: var(--color-success);
-}
-
-.pill-off {
-  background-color: rgba(239, 68, 68, 0.18);
-  color: var(--color-danger);
-}
-
-/* Stats Grid */
-.stats-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.stat-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.stat-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.stat-value {
-  font-size: 18px;
-  font-weight: 800;
-  margin: 4px 0 2px 0;
-}
-
-.text-blue { color: var(--accent-blue-light); }
-.text-green { color: var(--color-success); }
-
-.stat-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* Market Status List */
-.market-status-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.market-status-item {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.market-info strong {
-  display: block;
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-.market-info span {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-/* 4-Column Summary Grid */
-.summary-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.summary-box {
-  background-color: var(--bg-secondary);
-  border-radius: var(--radius-sm);
-  padding: 10px 6px;
-  text-align: center;
-  border: 1px solid var(--border-color);
-}
-
-.sum-num {
-  display: block;
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.sum-lbl {
-  font-size: 10px;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-}
-
-.box-pending .sum-num { color: var(--color-warning); }
-.box-checked .sum-num { color: var(--accent-blue-light); }
-.box-accepted .sum-num { color: var(--color-success); }
-.box-rejected .sum-num { color: var(--color-danger); }
-
-/* Alert Banners */
-.alert-banner {
-  border-radius: var(--radius-md);
-  padding: 13px 14px;
-  font-size: 12px;
-}
-
-.alert-banner strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 13px;
-}
-
-.alert-banner ul {
-  padding-left: 18px;
-  margin-top: 4px;
-}
-
-.alert-banner li {
-  margin-bottom: 2px;
-}
-
-.alert-danger {
-  background-color: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #FCA5A5;
-}
-
-.alert-warning {
-  background-color: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #FCD34D;
-}
-
-.alert-info {
-  background-color: rgba(37, 99, 235, 0.14);
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  color: #BFDBFE;
-}
-
-code {
-  background-color: rgba(0, 0, 0, 0.35);
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 12px;
-}
-
-/* Forms & Inputs */
-.form-group {
-  margin-bottom: 14px;
-}
-
-.form-group label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 6px;
-}
-
-input[type="text"],
-input[type="email"],
-input[type="tel"],
-input[type="password"],
-input[type="number"],
-select,
-textarea {
-  width: 100%;
-  background-color: var(--bg-main);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  padding: 11px 12px;
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-input:focus, select:focus, textarea:focus {
-  border-color: var(--accent-blue-light);
-}
-
-textarea {
-  resize: vertical;
-  font-family: monospace;
-  line-height: 1.45;
-}
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 11px 16px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
-}
-
-.btn:active {
-  transform: scale(0.98);
-}
-
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.btn-block {
-  width: 100%;
-}
-
-.btn-primary {
-  background-color: var(--accent-blue);
-  color: #FFFFFF;
-}
-
-.btn-secondary {
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.btn-success {
-  background-color: var(--color-success);
-  color: #052E16;
-}
-
-.btn-danger {
-  background-color: rgba(239, 68, 68, 0.15);
-  color: var(--color-danger);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-}
-
-/* Channel Selector */
-.channel-selector {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.channel-btn {
-  background-color: var(--bg-secondary);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  text-align: left;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.channel-btn.active {
-  border-color: var(--accent-blue-light);
-  background-color: rgba(37, 99, 235, 0.15);
-}
-
-.channel-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.ch-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.ch-desc {
-  display: block;
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-/* Qty Stepper & Presets */
-.qty-stepper {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  gap: 8px;
-}
-
-.qty-stepper input {
-  text-align: center;
-  font-weight: 700;
-  font-size: 15px;
-}
-
-.step-btn {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.preset-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.preset-chip {
-  flex: 1;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--accent-blue-light);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.estimate-box {
-  background-color: var(--bg-main);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-  font-size: 13px;
-}
-
-.estimate-box strong {
-  color: var(--color-success);
-  font-size: 15px;
-}
-
-/* Task Lists Container */
-.lists-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.req-task-card {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-}
-
-.req-task-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.req-id-tag {
-  font-family: monospace;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--accent-blue-light);
-}
-
-.access-rule-box {
-  background-color: rgba(37, 99, 235, 0.18);
-  border: 1px solid var(--accent-blue);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  font-size: 12px;
-  color: #DBEAFE;
-}
-
-.access-rule-box strong {
-  display: block;
-  color: var(--accent-blue-light);
-  margin-bottom: 2px;
-}
+const DB = "MASUKKAN_URL_FIREBASE_RTDB_DISINI";
+const BOT_MAIN = "MASUKKAN_TOKEN_BOT_UTAMA_DISINI";
+const BOT_CHAT = "MASUKKAN_TOKEN_BOT_LIVECHAT_DISINI";
+const ADMIN_CHAT_ID = 0000000000;
+const RATE = 1500;
+const MIN_WD = 20000;
+
+/* ==========================================================================
+   STATE GLOBAL & INISIALISASI
+   ========================================================================== */
+let currentUser = null;
+let selectedChannel = "market1";
+let activeTab = "home";
+let lastSeenChatCount = 0;
+let marketConfig = {
+  storeOpen: true,
+  market1: true,
+  market2: true
+};
+let userRequests = {};
+let emailLists = {};
+let userReports = {};
+let userWithdraws = {};
+let userChats = {};
+let syncInterval = null;
+let isPollingMain = false;
+let isPollingChat = false;
+
+function getSafeDbUrl() {
+  const raw = String(DB || "").trim();
+  if (!raw || raw.includes("MASUKKAN_URL")) return "";
+  let normalized = raw.replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(normalized)) {
+    normalized = "https://" + normalized;
+  }
+  return normalized;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedUid = localStorage.getItem("mailvault_uid");
+  if (savedUid) {
+    bootSession(savedUid);
+  } else {
+    showAuthView();
+  }
+});
+
+/* ==========================================================================
+   HELPER UTILITIES & SAFE ATOMIC REST API (TANPA BOCOR INFO TEKNIS KE USER)
+   ========================================================================== */
+function formatRupiah(num) {
+  const val = Number(num) || 0;
+  return "Rp " + val.toLocaleString("id-ID");
+}
+
+function formatDate(ts) {
+  if (!ts) return "-";
+  const d = new Date(ts);
+  return d.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function showToast(msg, type = "info") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast";
+  if (type === "error") el.classList.add("toast-error");
+  if (type === "success") el.classList.add("toast-success");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.add("hidden");
+  }, 3200);
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isHidden = input.type === "password";
+  input.type = isHidden ? "text" : "password";
+  btn.style.color = isHidden ? "#60A5FA" : "#64748B";
+}
+
+function copyText(text, label = "Berhasil disalin") {
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast(label, "success");
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(label, "success");
+  });
+}
 
-.task-item-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.task-item-card {
-  background-color: var(--bg-main);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.task-item-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.task-item-val {
-  font-family: monospace;
-  font-size: 12px;
-  color: var(--text-primary);
-  word-break: break-all;
-}
-
-.task-item-code {
-  font-family: monospace;
-  font-size: 12px;
-  color: var(--color-warning);
-  word-break: break-all;
-}
-
-.btn-copy-xs {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--accent-blue-light);
-  border-radius: 5px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.task-bulk-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-/* History Lists */
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.history-item {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-}
-
-.hist-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.hist-id {
-  font-family: monospace;
-  font-weight: 700;
-  font-size: 12px;
-  color: var(--text-primary);
-}
-
-.hist-mid {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-
-.hist-bot {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.empty-text {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 12px;
-  padding: 12px 0;
-}
-
-/* Live Chat */
-.chat-wrapper {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 165px);
-  min-height: 400px;
-  overflow: hidden;
-}
-
-.chat-header-bar {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background-color: var(--bg-secondary);
-}
-
-.chat-sub {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-.chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.chat-empty {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 12px;
-  margin: auto 0;
-}
-
-.chat-bubble {
-  max-width: 82%;
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 13px;
-  word-wrap: break-word;
-}
-
-.chat-bubble.user {
-  align-self: flex-end;
-  background-color: var(--accent-blue);
-  color: #FFFFFF;
-  border-bottom-right-radius: 3px;
-}
-
-.chat-bubble.admin {
-  align-self: flex-start;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-bottom-left-radius: 3px;
-}
-
-.chat-time {
-  display: block;
-  font-size: 10px;
-  margin-top: 4px;
-  opacity: 0.75;
-  text-align: right;
-}
-
-.chat-input-bar {
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-top: 1px solid var(--border-color);
-  background-color: var(--bg-secondary);
-}
-
-.chat-input-bar input {
-  flex: 1;
-}
-
-.btn-send-chat {
-  background-color: var(--accent-blue);
-  color: #FFFFFF;
-  border: none;
-  border-radius: var(--radius-sm);
-  width: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* Profile */
-.profile-id-banner {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  margin-bottom: 16px;
-}
-
-.profile-id-label {
-  font-size: 11px;
-  color: var(--text-secondary);
-  display: block;
-  margin-bottom: 4px;
-}
-
-.profile-id-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.profile-id-row strong {
-  font-family: monospace;
-  font-size: 15px;
-  color: var(--accent-blue-light);
-}
-
-.divider {
-  height: 1px;
-  background-color: var(--border-color);
-  margin: 16px 0;
-}
-
-/* Bottom Navigation Bar (Mandatory fixed bottom z-index: 50) */
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 440px;
-  height: 68px;
-  background-color: rgba(13, 21, 37, 0.96);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border-color);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  z-index: 50;
-}
-
-.nav-item {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.nav-icon-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 26px;
-  border-radius: 999px;
-  transition: background-color 0.2s;
-}
-
-.nav-item.active {
-  color: var(--accent-blue-light);
-}
-
-.nav-item.active .nav-icon-box {
-  background-color: rgba(37, 99, 235, 0.18);
-}
-
-.nav-badge-dot {
-  position: absolute;
-  top: 2px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--color-danger);
-  border: 1.5px solid var(--bg-card);
-}
+function normalizeIdentity(raw) {
+  const trimmed = String(raw || "").trim();
+  if (trimmed.includes("@")) {
+    return { type: "email", value: trimmed.toLowerCase() };
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  return { type: "phone", value: digits };
+}
+
+function generateShortId(prefix) {
+  const rand = Math.floor(100000 + Math.random() * 900000);
+  return `${prefix}-${rand}`;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function dbRequest(path, options = {}, retries = 1) {
+  const baseUrl = getSafeDbUrl();
+  if (!baseUrl) {
+    console.warn("[MailVault] Konfigurasi endpoint belum diisi.");
+    throw new Error("SERVICE_UNAVAILABLE");
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const res = await fetch(`${baseUrl}/${path}.json`, {
+      ...options,
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) {
+      throw new Error(`HTTP_${res.status}`);
+    }
+    return await res.json();
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (retries > 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      return dbRequest(path, options, retries - 1);
+    }
+    console.error("[MailVault] Sync issue:", err.message);
+    throw new Error("SERVICE_UNAVAILABLE");
+  }
+}
+
+const fbGet = (path) => dbRequest(path, { method: "GET" });
+
+const fbPatch = (path, data) =>
+  dbRequest(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+const fbPost = (path, data) =>
+  dbRequest(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+async function sendTelegram(botToken, chatId, text, replyToMessageId = null) {
+  if (!botToken || botToken.includes("MASUKKAN_TOKEN") || !chatId) return null;
+  const payload = {
+    chat_id: chatId,
+    text: text,
+    parse_mode: "HTML"
+  };
+  if (replyToMessageId) {
+    payload.reply_to_message_id = replyToMessageId;
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    console.error("[MailVault] Notification relay error:", err.message);
+    return null;
+  }
+}
+
+/* ==========================================================================
+   SISTEM AUTENTIKASI (SIGN IN & CREATE ACCOUNT)
+   ========================================================================== */
+function switchAuthTab(mode) {
+  const loginForm = document.getElementById("form-login");
+  const regForm = document.getElementById("form-register");
+  const btnLogin = document.getElementById("tab-btn-login");
+  const btnReg = document.getElementById("tab-btn-register");
+
+  if (mode === "login") {
+    loginForm.classList.remove("hidden");
+    regForm.classList.add("hidden");
+    btnLogin.classList.add("active");
+    btnReg.classList.remove("active");
+  } else {
+    loginForm.classList.add("hidden");
+    regForm.classList.remove("hidden");
+    btnLogin.classList.remove("active");
+    btnReg.classList.add("active");
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  if (!navigator.onLine) {
+    showToast("Perangkat sedang offline. Periksa jaringan internet Anda.", "error");
+    return;
+  }
+
+  const name = document.getElementById("reg-name").value.trim();
+  const rawId = document.getElementById("reg-identity").value.trim();
+  const password = document.getElementById("reg-password").value;
+
+  if (!name || !rawId || password.length < 6) {
+    showToast("Lengkapi data & password minimal 6 karakter", "error");
+    return;
+  }
+
+  const norm = normalizeIdentity(rawId);
+  if (!norm.value || (norm.type === "phone" && norm.value.length < 8)) {
+    showToast("Format Nomor HP atau Email tidak valid", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btn-register-submit");
+  btn.disabled = true;
+  btn.textContent = "Membuat Akun...";
+
+  try {
+    const users = (await fbGet("users")) || {};
+    const exists = Object.values(users).some((u) => {
+      if (!u) return false;
+      if (norm.type === "email" && u.email === norm.value) return true;
+      if (norm.type === "phone" && u.phone === norm.value) return true;
+      return false;
+    });
+
+    if (exists) {
+      showToast("Email atau Nomor HP sudah terdaftar!", "error");
+      return;
+    }
+
+    const uid = `USR-${Date.now()}`;
+    const newUser = {
+      uid,
+      name,
+      email: norm.type === "email" ? norm.value : "",
+      phone: norm.type === "phone" ? norm.value : "",
+      password,
+      balance: 0,
+      totalEarnings: 0,
+      approvedItems: 0,
+      createdAt: Date.now()
+    };
+
+    await fbPatch(`users/${uid}`, newUser);
+    localStorage.setItem("mailvault_uid", uid);
+    showToast("Akun berhasil dibuat!", "success");
+    await bootSession(uid);
+  } catch (err) {
+    showToast("Server sedang sibuk. Silakan coba beberapa saat lagi.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Buat Akun Baru";
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  if (!navigator.onLine) {
+    showToast("Perangkat sedang offline. Periksa jaringan internet Anda.", "error");
+    return;
+  }
+
+  const rawId = document.getElementById("login-identity").value.trim();
+  const password = document.getElementById("login-password").value;
+  const norm = normalizeIdentity(rawId);
+
+  if (!norm.value) {
+    showToast("Masukkan Nomor HP atau Email yang valid", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btn-login-submit");
+  btn.disabled = true;
+  btn.textContent = "Memverifikasi...";
+
+  try {
+    const users = (await fbGet("users")) || {};
+    const matched = Object.values(users).find((u) => {
+      if (!u) return false;
+      const idMatch =
+        (norm.type === "email" && u.email === norm.value) ||
+        (norm.type === "phone" && u.phone === norm.value);
+      return idMatch && u.password === password;
+    });
+
+    if (!matched) {
+      showToast("Nomor HP / Email atau password salah!", "error");
+      return;
+    }
+
+    localStorage.setItem("mailvault_uid", matched.uid);
+    showToast(`Selamat datang kembali, ${matched.name}!`, "success");
+    await bootSession(matched.uid);
+  } catch (err) {
+    showToast("Server sedang sibuk. Silakan coba beberapa saat lagi.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Masuk ke Akun";
+  }
+}
+
+function showAuthView() {
+  if (syncInterval) clearInterval(syncInterval);
+  document.getElementById("auth-view").classList.remove("hidden");
+  document.getElementById("main-app").classList.add("hidden");
+}
+
+function logoutUser() {
+  localStorage.removeItem("mailvault_uid");
+  currentUser = null;
+  lastSeenChatCount = 0;
+  showAuthView();
+  showToast("Anda telah keluar dari akun");
+}
+
+/* ==========================================================================
+   SESSION BOOTSTRAP & REAL-TIME SYNC LOOP
+   ========================================================================== */
+async function bootSession(uid) {
+  try {
+    const userData = await fbGet(`users/${uid}`);
+    if (!userData) {
+      localStorage.removeItem("mailvault_uid");
+      showAuthView();
+      return;
+    }
+    currentUser = userData;
+    document.getElementById("auth-view").classList.add("hidden");
+    document.getElementById("main-app").classList.remove("hidden");
+
+    populateProfileForm();
+    populateBankForm();
+
+    await syncAllData(true);
+    if (syncInterval) clearInterval(syncInterval);
+    syncInterval = setInterval(() => {
+      syncAllData(false);
+      pollTelegramMain();
+      pollTelegramChat();
+    }, 4000);
+  } catch (err) {
+    showToast("Gagal memuat sesi. Silakan login kembali.", "error");
+    showAuthView();
+  }
+}
+
+async function syncAllData(isInitial = false) {
+  if (!currentUser) return;
+  try {
+    const [freshUser, cfg, reqs, lists, reps, wds, chats] = await Promise.all([
+      fbGet(`users/${currentUser.uid}`),
+      fbGet("marketConfig"),
+      fbGet("requests"),
+      fbGet("emailLists"),
+      fbGet("reports"),
+      fbGet("withdraws"),
+      fbGet(`chats/${currentUser.uid}`)
+    ]);
+
+    if (freshUser) {
+      currentUser = freshUser;
+    }
+
+    marketConfig = {
+      storeOpen: cfg && cfg.storeOpen !== undefined ? Boolean(cfg.storeOpen) : true,
+      market1: cfg && cfg.market1 !== undefined ? Boolean(cfg.market1) : true,
+      market2: cfg && cfg.market2 !== undefined ? Boolean(cfg.market2) : true
+    };
+
+    userRequests = {};
+    if (reqs) {
+      Object.entries(reqs).forEach(([k, v]) => {
+        if (v && v.uid === currentUser.uid) userRequests[k] = v;
+      });
+    }
+
+    emailLists = lists || {};
+
+    userReports = {};
+    if (reps) {
+      Object.entries(reps).forEach(([k, v]) => {
+        if (v && v.uid === currentUser.uid) userReports[k] = v;
+      });
+    }
+
+    userWithdraws = {};
+    if (wds) {
+      Object.entries(wds).forEach(([k, v]) => {
+        if (v && v.uid === currentUser.uid) userWithdraws[k] = v;
+      });
+    }
+
+    userChats = chats || {};
+    const chatCount = Object.keys(userChats).length;
+    if (isInitial || activeTab === "chat") {
+      lastSeenChatCount = chatCount;
+      document.getElementById("chat-unread-dot").classList.add("hidden");
+    } else if (chatCount > lastSeenChatCount) {
+      document.getElementById("chat-unread-dot").classList.remove("hidden");
+    }
+
+    renderTopbar();
+    renderHome();
+    renderSell();
+    renderWithdraw();
+    renderChat();
+  } catch (err) {
+    // Silent background sync retry
+  }
+}
+
+/* ==========================================================================
+   NAVIGATION TABS
+   ========================================================================== */
+function switchTab(tabName) {
+  activeTab = tabName;
+  document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
+  document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+
+  const targetView = document.getElementById(`view-${tabName}`);
+  const targetNav = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+  if (targetView) targetView.classList.remove("hidden");
+  if (targetNav) targetNav.classList.add("active");
+
+  if (tabName === "chat") {
+    lastSeenChatCount = Object.keys(userChats).length;
+    document.getElementById("chat-unread-dot").classList.add("hidden");
+    scrollChatToBottom();
+  }
+}
+
+/* ==========================================================================
+   RENDER TOPBAR & TAB 1: HOME
+   ========================================================================== */
+function renderTopbar() {
+  document.getElementById("topbar-username").textContent = currentUser.name || "User";
+  const badge = document.getElementById("topbar-store-badge");
+  if (marketConfig.storeOpen) {
+    badge.textContent = "OPEN";
+    badge.className = "status-pill status-open";
+  } else {
+    badge.textContent = "CLOSED";
+    badge.className = "status-pill status-closed";
+  }
+}
+
+function renderHome() {
+  const offlineBanner = document.getElementById("home-offline-banner");
+  const marketBadge = document.getElementById("home-market-badge");
+
+  if (marketConfig.storeOpen) {
+    offlineBanner.classList.add("hidden");
+    marketBadge.textContent = "Market Open";
+    marketBadge.className = "badge badge-success";
+  } else {
+    offlineBanner.classList.remove("hidden");
+    marketBadge.textContent = "Market Closed";
+    marketBadge.className = "badge badge-danger";
+  }
+
+  document.getElementById("home-balance").textContent = formatRupiah(currentUser.balance || 0);
+  document.getElementById("home-approved-items").textContent = Number(currentUser.approvedItems || 0).toLocaleString("id-ID");
+  document.getElementById("home-total-earnings").textContent = formatRupiah(currentUser.totalEarnings || 0);
+
+  const m1Pill = document.getElementById("status-m1-pill");
+  const m2Pill = document.getElementById("status-m2-pill");
+
+  const m1Active = marketConfig.storeOpen && marketConfig.market1;
+  const m2Active = marketConfig.storeOpen && marketConfig.market2;
+
+  m1Pill.textContent = m1Active ? "ON" : "OFF";
+  m1Pill.className = `pill ${m1Active ? "pill-on" : "pill-off"}`;
+
+  m2Pill.textContent = m2Active ? "ON" : "OFF";
+  m2Pill.className = `pill ${m2Active ? "pill-on" : "pill-off"}`;
+
+  let pending = 0, checked = 0, accepted = 0, rejected = 0;
+  Object.values(userReports).forEach((rep) => {
+    const cnt = Number(rep.count) || 0;
+    if (rep.status === "pending") pending += cnt;
+    else if (rep.status === "checked") checked += cnt;
+    else if (rep.status === "accepted") accepted += cnt;
+    else if (rep.status === "rejected") rejected += cnt;
+  });
+
+  const pendingEstRp = (pending + checked) * RATE;
+  document.getElementById("home-pending-est").textContent = `Est. Pending: ${formatRupiah(pendingEstRp)}`;
+
+  document.getElementById("sum-pending").textContent = pending;
+  document.getElementById("sum-checked").textContent = checked;
+  document.getElementById("sum-accepted").textContent = accepted;
+  document.getElementById("sum-rejected").textContent = rejected;
+}
+
+/* ==========================================================================
+   TAB 2: SELL (MARKET 1 & MARKET 2)
+   ========================================================================== */
+function renderSell() {
+  const m1Open = marketConfig.storeOpen && marketConfig.market1;
+  const m2Open = marketConfig.storeOpen && marketConfig.market2;
+
+  const btnM1 = document.getElementById("btn-channel-m1");
+  const btnM2 = document.getElementById("btn-channel-m2");
+  const badgeM1 = document.getElementById("ch-m1-badge");
+  const badgeM2 = document.getElementById("ch-m2-badge");
+
+  btnM1.disabled = !m1Open;
+  btnM2.disabled = !m2Open;
+
+  badgeM1.textContent = m1Open ? "ON" : "OFF";
+  badgeM1.className = `pill ${m1Open ? "pill-on" : "pill-off"}`;
+  badgeM2.textContent = m2Open ? "ON" : "OFF";
+  badgeM2.className = `pill ${m2Open ? "pill-on" : "pill-off"}`;
+
+  if (selectedChannel === "market1" && !m1Open && m2Open) {
+    selectedChannel = "market2";
+  } else if (selectedChannel === "market2" && !m2Open && m1Open) {
+    selectedChannel = "market1";
+  }
+
+  btnM1.classList.toggle("active", selectedChannel === "market1");
+  btnM2.classList.toggle("active", selectedChannel === "market2");
+
+  const m1Workflow = document.getElementById("m1-workflow");
+  const m2Workflow = document.getElementById("m2-workflow");
+  const depTitle = document.getElementById("deposit-form-title");
+  const btnDeposit = document.getElementById("btn-submit-deposit");
+
+  if (selectedChannel === "market1") {
+    m1Workflow.classList.remove("hidden");
+    m2Workflow.classList.add("hidden");
+    depTitle.textContent = "3. Form Setor Hasil Tugas (Market 1)";
+    btnDeposit.disabled = !m1Open;
+  } else {
+    m1Workflow.classList.add("hidden");
+    m2Workflow.classList.remove("hidden");
+    depTitle.textContent = "Form Setor Data Mandiri (Market 2)";
+    btnDeposit.disabled = !m2Open;
+  }
+
+  renderAdminTaskLists();
+  renderDepositHistory();
+}
+
+function selectMarketChannel(channel) {
+  if (channel === "market1" && (!marketConfig.storeOpen || !marketConfig.market1)) return;
+  if (channel === "market2" && (!marketConfig.storeOpen || !marketConfig.market2)) return;
+  selectedChannel = channel;
+  renderSell();
+}
+
+function adjustReqQty(delta) {
+  const input = document.getElementById("req-qty");
+  let val = (parseInt(input.value, 10) || 1) + delta;
+  if (val < 1) val = 1;
+  if (val > 100) val = 100;
+  input.value = val;
+  updateReqEstimate();
+}
+
+function setReqQty(val) {
+  document.getElementById("req-qty").value = val;
+  updateReqEstimate();
+}
+
+function updateReqEstimate() {
+  const qty = Math.min(100, Math.max(1, parseInt(document.getElementById("req-qty").value, 10) || 0));
+  document.getElementById("req-estimate-rp").textContent = formatRupiah(qty * RATE);
+}
+
+async function handleRequestQuota(e) {
+  e.preventDefault();
+  if (!marketConfig.storeOpen || !marketConfig.market1) {
+    showToast("Market 1 sedang tutup!", "error");
+    return;
+  }
+  const qty = parseInt(document.getElementById("req-qty").value, 10);
+  if (isNaN(qty) || qty < 1 || qty > 100) {
+    showToast("Jumlah request harus 1 - 100 item", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-req");
+  btn.disabled = true;
+
+  try {
+    const reqId = generateShortId("REQ");
+    const reqObj = {
+      reqId,
+      uid: currentUser.uid,
+      userName: currentUser.name,
+      qty,
+      status: "pending",
+      createdAt: Date.now()
+    };
+
+    await fbPatch(`requests/${reqId}`, reqObj);
+
+    const tgMsg =
+      `📥 <b>REQUEST KUOTA BARU (MARKET 1)</b>\
